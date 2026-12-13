@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.log
+.venv/
+.buildenv/
+backups/
+build/
+dist/
+releases/
+*.spec
+*.sgoeditor-tmp
+Mods/
+*.cpk
+*.sgo
+*.SGO
+.DS_Store
+.env

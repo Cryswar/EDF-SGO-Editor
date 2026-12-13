@@ -1,0 +1,2102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDF SGO Editor</title>
+<style>
+:root{
+  --bg:#14171a; --panel:#1c2126; --panel2:#232a31; --line:#313a43; --text:#dfe6ec; --dim:#8c9aa6;
+  --accent:#f0a020; --accent2:#5cc8ff; --good:#5fd38a; --bad:#ff6b6b; --dirty:#3b3216; --dirtyline:#f0a020;
+  --van:#6f9db5; --vmod:#c792ea; --mono:Consolas,"Cascadia Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.4 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:16px;padding:8px 14px;background:#0f1214;border-bottom:1px solid var(--line)}
+header h1{font-size:16px;margin:0;color:var(--accent);letter-spacing:.5px;white-space:nowrap}
+.tabs{display:flex;gap:4px}
+.tabs button{background:none;border:1px solid transparent;color:var(--dim);padding:5px 12px;border-radius:4px;cursor:pointer;font:inherit}
+.tabs button.on{color:var(--text);border-color:var(--line);background:var(--panel)}
+#status{margin-left:auto;color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
+#status.err{color:var(--bad)} #status.ok{color:var(--good)}
+main{flex:1;display:flex;min-height:0}
+aside{width:280px;min-width:200px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column}
+body.noside aside{display:none}
+aside .filters{padding:8px;display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line)}
+.chip{background:var(--panel2);border:1px solid var(--line);color:var(--dim);border-radius:12px;padding:2px 10px;cursor:pointer;font-size:12px}
+.chip.on{color:#111;background:var(--accent);border-color:var(--accent)}
+input,select,textarea{background:#0f1316;color:var(--text);border:1px solid var(--line);border-radius:3px;padding:3px 6px;font:13px var(--mono)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent2)}
+#fsearch{width:100%;margin-top:4px;font-family:inherit}
+#flist{flex:1;overflow:auto;padding:4px 0}
+#flist div{padding:3px 12px;cursor:pointer;font:12.5px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#flist div:hover{background:var(--panel2)} #flist div.on{background:#2d3a46;color:#fff}
+#flist .en{display:block;font:11.5px "Segoe UI",system-ui,sans-serif;color:var(--accent2);overflow:hidden;text-overflow:ellipsis}
+#flist div.van{color:var(--dim)} #flist div.van .en{color:var(--van)} #flist div.van .k{color:var(--van)}
+#flist .k{color:var(--dim);font-size:11px;float:right}
+aside .tog{margin-top:6px}
+section#view{flex:1;overflow:auto;padding:0 18px 60px}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.toolbar h2{font-size:15px;margin:0 6px 0 0;font-family:var(--mono)}
+.toolbar h2 .nm{font-family:"Segoe UI",system-ui,sans-serif;color:var(--accent);margin-right:8px;font-size:17px}
+button.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:4px 12px;cursor:pointer;font:inherit}
+button.btn:hover{border-color:var(--accent2)}
+button.primary{background:var(--accent);color:#141414;border-color:var(--accent);font-weight:600}
+button.primary:disabled{opacity:.45;cursor:default}
+button.small{padding:0 6px;font-size:11px;line-height:18px}
+button.link{background:none;border:none;color:var(--accent2);cursor:pointer;padding:0;font:inherit}
+.meta{color:var(--dim);font-size:12px}
+label.tog{color:var(--dim);font-size:12px;display:flex;gap:4px;align-items:center;cursor:pointer;white-space:nowrap}
+.vanbar{background:#16303f;border:1px solid #2b5874;color:#cfe8f7;border-radius:6px;padding:8px 12px;margin-bottom:12px;font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px;min-width:0}
+.card h3{margin:0 0 8px;font-size:12px;color:var(--accent2);text-transform:uppercase;letter-spacing:.7px;display:flex;align-items:center;gap:8px}
+.card h3 .meta{text-transform:none;letter-spacing:0;font-weight:400}
+.hero{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px;margin-bottom:14px;align-items:start}
+.hero .wide{grid-column:span 2} @media (max-width:1100px){.hero .wide{grid-column:auto}}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;font-size:13px;align-items:center}
+.kv>.k{color:var(--dim)} .kv b,.big{color:var(--accent);font-weight:600}
+.kv>span:not(.k){display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;min-width:0}
+.kv input.num{width:78px;padding:1px 5px}
+.kv .hint{margin-left:0}
+.big{font-size:20px;line-height:1.2}
+.calc{color:var(--good);font-weight:600}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:11.5px;color:var(--dim);margin:1px 4px 1px 0}
+.pill.mod{border-color:#7a5d1d;color:var(--accent)} .pill.van{border-color:#2b5874;color:var(--van)}
+table.st{border-collapse:collapse;width:100%;font-size:13px}
+table.st th{color:var(--dim);font-weight:600;text-align:right;padding:2px 6px;border-bottom:1px solid var(--line);font-size:11.5px;white-space:nowrap}
+table.st th:first-child,table.st td:first-child{text-align:left}
+table.st td{padding:2px 6px;text-align:right;font:12.5px var(--mono);border-bottom:1px solid #20262c;white-space:nowrap}
+table.st td.cur{color:var(--accent);font-weight:700}
+table.st td:first-child{font-family:"Segoe UI",system-ui,sans-serif}
+.starbar{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);margin-bottom:6px}
+.starbar input[type=range]{width:160px;accent-color:var(--accent)}
+.starbar b{color:var(--accent);font-size:14px;min-width:28px}
+.tl{display:grid;grid-template-columns:minmax(110px,max-content) 1fr auto;gap:2px 10px;font-size:13px;align-items:baseline}
+.tl .lab{color:var(--dim)} .tl .v{font-weight:600}
+.tl .s{font-size:11px;white-space:nowrap} .s.ok{color:var(--good)} .s.chg{color:var(--accent)} .s.man{color:#7d8790}
+.tl .old{grid-column:2/4;font:11px var(--mono);color:var(--accent);margin:-2px 0 2px}
+.tl.edit{align-items:start}
+.tl.edit input.tle{width:100%;box-sizing:border-box;font:12px var(--mono)}
+.tl.edit .lab input.tle{min-width:130px}
+.tl.edit .pv{font-size:12px;font-weight:600;margin:1px 0 4px}
+.tl.edit .del .lab input,.tl.edit .del input{text-decoration:line-through;opacity:.5}
+.tl.edit input.bad{color:var(--bad);border-color:var(--bad)}
+.desc{white-space:pre-wrap;color:var(--dim);font-size:12px;max-height:180px;overflow:auto;margin-top:6px}
+#fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(540px,1fr));gap:12px;align-items:start}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px 8px;min-width:0}
+.group.full{grid-column:1/-1}
+.group>h3{font-size:12px;color:var(--accent2);text-transform:uppercase;letter-spacing:.7px;margin:2px 0 4px;padding-bottom:3px;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(150px,200px) 1fr;gap:10px;padding:3px 4px;border-radius:3px;align-items:start}
+.row:hover{background:#1a1f24}
+.row .lab{padding-top:3px;min-width:0}
+.row .lab .l{font-weight:600}
+.row .lab .n{display:block;font:11px var(--mono);color:var(--dim);overflow:hidden;text-overflow:ellipsis}
+[title].lab .l::after,[title]>.ilab::after{content:" ⓘ";color:var(--dim);font-size:10px;font-weight:400}
+[title]{cursor:help}
+.val{min-width:0}
+.val input.num{width:110px}
+.val input.str{width:min(480px,100%)}
+.val textarea{width:100%;min-height:60px}
+.hint{color:var(--dim);font-size:12px;margin-left:6px}
+.vdiff{font:11px var(--mono);color:var(--van);margin-top:2px}
+.vdiff button{margin-left:6px}
+.badge{display:inline-block;font:10px var(--mono);color:var(--dim);border:1px solid var(--line);border-radius:3px;padding:0 4px;margin-right:4px;vertical-align:middle}
+.inline{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.inline .it{display:flex;align-items:center;gap:3px}
+.inline .it .ilab{color:var(--dim);font-size:11px}
+.inline input.num{width:78px}
+details{border-left:1px solid var(--line);margin:2px 0 2px 2px;padding-left:8px}
+details>summary{cursor:pointer;color:var(--dim);font-size:12px;user-select:none}
+details>summary:hover{color:var(--text)}
+details>summary .sl{color:var(--accent2);font-weight:600}
+.child{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:flex-start;padding:1px 0}
+.child>.idx{font:11px var(--mono);color:var(--dim);min-width:30px;padding-top:4px;text-align:right;flex:none}
+.child>.idx.named{min-width:150px;max-width:220px;text-align:left;font:12px "Segoe UI",system-ui,sans-serif;color:var(--accent2)}
+.child>.idx.named .ix{color:var(--dim);font:10px var(--mono);margin-right:4px}
+/* the value takes the room left between label and dup/del, and may shrink, so nested lists stay inside the card */
+.child>:not(.idx):not(.adv){flex:1 1 120px;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.inline{max-width:100%}
+.child>.idx>.adv{white-space:nowrap;margin-top:2px}
+body.advanced .child>.idx>.adv{display:block}
+body.advanced .child>.idx:not(.named){min-width:64px;text-align:left}
+.child .child>.idx.named{min-width:110px;max-width:160px}
+.child .child .child>.idx.named{min-width:80px;max-width:120px}
+.child input.str{width:100%;max-width:480px}
+.star{display:flex;flex-direction:column;gap:2px}
+.star .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.star .sv{font:12px var(--mono);color:var(--dim)} .star .sv b{color:var(--good);font-weight:600}
+.star .parm{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--dim)}
+.star .parm span{display:flex;gap:3px;align-items:center}
+.star .parm input.num{width:56px;font-size:11.5px;padding:1px 4px}
+.dirty{background:var(--dirty)!important;border-color:var(--dirtyline)!important}
+/* differs from the vanilla (Root.cpk) copy of this file */
+.row.vmod{box-shadow:inset 3px 0 0 var(--vmod);padding-left:6px}
+.row.vmod>.lab .l{color:var(--vmod)}
+input.num.vmod,input.str.vmod,textarea.vmod{border-color:var(--vmod);color:var(--vmod)}
+summary.vmod{color:var(--vmod)}
+.vmodcount{color:var(--vmod)}
+#fields.onlychg .row:not(.vmod):not(.dirtyrow){display:none}
+.lsthead{display:flex;gap:6px;align-items:center}
+.data{color:var(--dim);font:12px var(--mono)}
+.empty{color:var(--dim);padding:40px;text-align:center}
+.adv{display:none}
+body.advanced .adv{display:inline-block}
+.wl{font-size:12.5px} .wl a{color:var(--accent2);cursor:pointer}
+a.open{color:var(--accent2);cursor:pointer;text-decoration:none} a.open:hover{text-decoration:underline}
+/* weapon table */
+table.wt{border-collapse:collapse;width:100%;font-size:13px}
+table.wt th{position:sticky;top:47px;background:var(--panel);text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;font-weight:600;color:var(--dim);z-index:2}
+table.wt th:hover{color:var(--text)}
+table.wt td{padding:2px 6px;border-bottom:1px solid #20262c;vertical-align:middle;white-space:nowrap}
+table.wt tr:hover td{background:#1a1f24}
+table.wt input.lv{width:58px;font-weight:700;color:var(--accent)}
+table.wt input.raw{width:96px}
+table.wt input.drop{width:60px}
+table.wt select{max-width:200px}
+table.wt td.nm{white-space:normal;min-width:180px}
+table.wt td.nm .jp{color:var(--dim);font-size:11px}
+table.wt td.mono{font:12px var(--mono)}
+table.wt a{color:var(--accent2);cursor:pointer;text-decoration:none}
+table.wt .nofile{color:#5a6670;font:12px var(--mono)}
+table.wt a.vanlink{color:var(--van)}
+.exact{color:var(--dim);font:11px var(--mono)}
+.help{color:var(--dim);font-size:12.5px;max-width:1100px;margin-bottom:10px}
+.help code{color:var(--accent)}
+.newrow td{background:#16261b!important}
+/* dialogs */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;z-index:50;padding:7vh 12px 12px}
+.modal[hidden]{display:none}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 18px;width:min(680px,100%);max-height:86vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.mbox h3{margin:0 0 8px;font-size:15px;color:var(--accent)}
+.mbox .kv{grid-template-columns:110px 1fr;gap:8px 12px;margin-top:10px}
+.mbox .help{margin:0}
+.mbox .note{color:var(--dim);font-size:12px;margin-top:8px}
+.mbox .err{color:var(--bad)}
+/* weapon text editing */
+.tedit{display:grid;grid-template-columns:90px 1fr;gap:6px 10px;margin-top:10px;align-items:start}
+.tedit .k{color:var(--dim);font-size:12px;padding-top:4px}
+.tedit input{width:min(420px,100%);font-family:inherit;font-size:14px}
+.tedit textarea{width:100%;min-height:72px;height:110px;max-height:340px;resize:vertical;overflow:auto;font:13px/1.45 "Segoe UI",system-ui,sans-serif}
+.tedit .meta{grid-column:2}
+/* weapon field layout: two stacked columns (see "_layout" in labels.json) */
+#fields.cols{display:flex;flex-direction:column;gap:12px}
+#fields .colwrap{display:flex;gap:12px;align-items:flex-start}
+#fields .col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:12px}
+#fields .rest{display:grid;grid-template-columns:repeat(auto-fill,minmax(540px,1fr));gap:12px;align-items:start}
+@media (max-width:1150px){ #fields .colwrap{flex-direction:column;align-items:stretch} }
+/* support equipment effects */
+.acc{display:flex;flex-direction:column;gap:4px}
+.accrow{display:grid;grid-template-columns:minmax(220px,300px) max-content 1fr auto;gap:10px;align-items:center;padding:3px 4px;border-radius:3px}
+.accrow:hover{background:#1a1f24}
+.accrow select{font-family:inherit;width:100%}
+.accrow .accinfo{min-width:0;font-size:13px}
+.accrow input.num{width:78px}
+.accbar{margin-top:8px}
+.accgen .tl{grid-template-columns:minmax(110px,max-content) 1fr auto}
+/* weapon class card */
+.wc .kv input.num{width:78px}
+.wc .scal{border:1px solid #2a3038;border-radius:4px;padding:6px 8px;margin-top:8px}
+.wc .scal h4{margin:0 0 4px;font-size:13px;display:flex;gap:10px;align-items:center}
+.wc .scal .bits{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin:4px 0}
+.wc .scal .nums{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:12px}
+.wc .scal .nums input.num{width:70px}
+.wc .scal .prev{font-size:12px;margin-top:4px}
+.wc .scal.off .bits,.wc .scal.off .nums,.wc .scal.off .prev{opacity:.45}
+@media (max-width:800px){ .accrow{grid-template-columns:1fr auto} .accrow .accinfo{grid-column:1/-1} }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="apptitle">EDF SGO Editor</h1>
+  <div class="tabs">
+    <button id="tabFiles" class="on" onclick="showFiles()">Files</button>
+    <button id="tabTable" onclick="showTable()">Weapon Table</button>
+  </div>
+  <label class="tog" title="Hide the file list to give the editor the full width"><input type="checkbox" id="sideTog"> Hide file list</label>
+  <button class="btn small" id="settingsBtn" disabled>Settings</button>
+  <div id="status">Ready</div>
+</header>
+<main>
+  <aside id="side">
+    <div class="filters">
+      <span class="chip on" data-k="weapon">Weapons</span>
+      <span class="chip" data-k="object">Objects</span>
+      <span class="chip" data-k="config">Config</span>
+      <span class="chip" data-k="other">Other</span>
+      <span class="chip" data-k="all">All</span>
+      <div class="lsthead"><input id="fsearch" placeholder="Filter by file or English name…  (e.g. bike)" style="flex:1"><button class="btn small" id="refreshBtn" title="Re-read the Mods folder (picks up files you copied in by hand). Also happens on its own when you switch back to this window.">↻ Refresh</button></div>
+      <label class="tog" title="List the game's own files from Root.cpk too. Editing one and saving copies it into Mods."><input type="checkbox" id="vanTog"> Include vanilla files (Root.cpk)</label>
+      <label class="tog" title="Only files you have changed (present in Mods)"><input type="checkbox" id="modTog"> Only modded files</label>
+    </div>
+    <div id="flist"></div>
+  </aside>
+  <section id="view"><div class="empty">Pick a file on the left, or open the <b>Weapon Table</b> tab.</div></section>
+  <div id="modal" class="modal" hidden></div>
+</main>
+<script>
+"use strict";
+// ------------------------------------------------------------------ utilities
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f32 = Math.fround;
+function status(msg, cls=''){ const s=$('#status'); s.textContent=msg; s.className=cls; s.title=msg; }
+async function api(url, body){
+  const opts = body===undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)};
+  let r;
+  try { r = await fetch(url, opts); }
+  catch(e){
+    // network error = no answer at all. Reads are retried once (a busy/briefly paused editor); saves never are.
+    if (body === undefined){
+      await new Promise(res => setTimeout(res, 800));
+      try { r = await fetch(url, opts); } catch(e2){ r = null; }
+    }
+    if (!r) throw new Error('Cannot reach the editor (is its console window still open? If it closed, start the editor again and reload this page; server.log in the Settings data folder says why it stopped)');
+  }
+  const j = await r.json();
+  if (!r.ok || j.error) throw new Error(j.error || r.statusText);
+  return j;
+}
+function lsGet(k, d){ try { const v = localStorage.getItem('sgoeditor.'+k); return v===null ? d : v; } catch(e){ return d; } }
+function lsSet(k, v){ try { localStorage.setItem('sgoeditor.'+k, v); } catch(e){} }
+// shortest decimal that round-trips to the same float32
+function shortF(x){
+  if (!isFinite(x)) return String(x);
+  const t = f32(x);
+  for (let p=1; p<10; p++){ const s = Number(t.toPrecision(p)); if (f32(s) === t) return String(s); }
+  return String(t);
+}
+// friendly number for read-only displays
+function nice(x, maxDec=2){
+  if (x==null || !isFinite(x)) return '—';
+  const a = Math.abs(x);
+  const d = a>=1000 ? 0 : a>=100 ? Math.min(1,maxDec) : a>=1 ? maxDec : Math.max(maxDec,3);
+  return Number(x.toFixed(d)).toLocaleString(undefined,{maximumFractionDigits:d});
+}
+const secs = f => f==null ? '—' : nice(f/60)+' s';
+// ---- weapon level: the games show Lv = (int)(level * 0.25f * 100.0f), single precision, clamped at 0
+function lvOf(raw){ return Math.max(0, Math.trunc(f32(f32(f32(raw)*0.25)*100))); }
+const _fb = new Float32Array(1), _ib = new Int32Array(_fb.buffer);
+function nextUp(x){ _fb[0]=x; if (x===0){ _ib[0]=1; } else { _ib[0] += 1; } return _fb[0]; }
+function rawFor(lv){ lv=Math.max(0,Math.trunc(lv)); let x=f32(lv/25); for(let i=0;i<64 && lvOf(x)<lv;i++) x=nextUp(x); return x; }
+
+// ---- EDF5 star-upgrade tuple [V, kind, slot, maxStar, spread, curve]  (EDF5.exe 0x14008c8c0)
+function starVal(t, star, isInt){
+  const [V,e1,,mx,e4,e5] = t;
+  const s = Math.max(0, Math.min(star|0, mx|0));
+  const u = s>0 ? Math.pow(s/5, e5) : (e5===0 ? 1 : 0);
+  const a = Math.abs(V), d = f32(a*e4), m = e1 & 3;
+  let r = m===0 ? Math.max(0, a-d+d*u) : m===1 ? Math.max(0, a+d-d*u) : 0;
+  r = f32(r * (V<0 ? -1 : 1));
+  return isInt ? Math.trunc(r+0.5) : r;
+}
+const isNum = n => n && (n.t==='int' || n.t==='float');
+function isTupNode(n){
+  return !!(STARS && n && n.t==='ptr' && n.v.length===6 && n.v.every(isNum) &&
+    n.v[1].t==='int' && n.v[2].t==='int' && n.v[3].t==='int' && n.v[2].v>=0 && n.v[2].v<=15);
+}
+function tupOf(n){ return n.v.map(k=>Number(k.v)); }
+// value of a node at a star level (plain numbers just return themselves)
+function valAt(n, star){
+  if (!n) return null;
+  if (isNum(n)) return Number(n.v);
+  if (isTupNode(n)) return starVal(tupOf(n), star, n.v[0].t==='int');
+  if (n.t==='ptr' && n.v.length===1 && isNum(n.v[0])) return Number(n.v[0].v);
+  return null;
+}
+const SLOT_NAMES = ['Capacity','Damage','Accuracy','Speed / range','Reload','Fire rate'];
+// name star slots after the stats that use them in the open weapon (vehicles use slot 0 for credits, etc.)
+function slotName(slot){
+  if (DOC && DOC.kind==='weapon'){
+    const users = [];
+    for (const [n,i] of DOC.names){
+      const node = DOC.vars[i];
+      const subs = isTupNode(node) ? [node] : node && node.t==='ptr' ? node.v.filter(isTupNode) : [];
+      if (subs.some(k => Number(k.v[2].v)===slot)){ const l = labelFor('weapon', n); users.push(l && l.label ? l.label : n); }
+    }
+    if (users.length) return users.join(' + ');
+  }
+  return SLOT_NAMES[slot] || 'slot '+slot;
+}
+
+// ------------------------------------------------------------------ state
+let sessionInfo, features = {};
+let FILES = [], kindFilter = 'weapon', DOC = null, DIRTY = 0, LABELS = {}, GAME = null, STARS = false;
+let mode = 'files', STAR = +lsGet('star', 10);
+let BIND = new Map();   // node object -> Set(input) so the same value shown twice stays in step
+let VMOD = new Set(), VANY = new Set();   // nodes that differ from vanilla / lists containing a difference
+// Compare the doc's values with the vanilla copy. Changed leaves (numbers, strings) go in VMOD,
+// every list that contains a difference (or has a different length) in VANY.
+function vmodWalk(cur, van){
+  if (!cur || !van) return false;
+  if (cur.t==='ptr' && van.t==='ptr'){
+    let any = cur.v.length !== van.v.length;
+    for (let i=0;i<cur.v.length;i++){
+      if (i>=van.v.length){ VMOD.add(cur.v[i]); any = true; }
+      else if (vmodWalk(cur.v[i], van.v[i])) any = true;
+    }
+    if (any) VANY.add(cur);
+    return any;
+  }
+  if (cur.t==='data' || van.t==='data') return false;
+  const same = cur.t===van.t ? cur.v===van.v : (isNum(cur) && isNum(van) && Number(cur.v)===Number(van.v));
+  if (!same){ VMOD.add(cur); VANY.add(cur); }
+  return !same;
+}
+function computeVmod(){
+  VMOD = new Set(); VANY = new Set();
+  const vv = DOC && DOC.vanilla_vars; if (!vv) return 0;
+  let n = 0;
+  for (const [name, i] of DOC.names) if (vv[name] && vmodWalk(DOC.vars[i], vv[name])) n++;
+  return n;
+}
+window.addEventListener('beforeunload', e => { if (DIRTY || TDIRTY()) { e.preventDefault(); e.returnValue=''; } });
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s'){ e.preventDefault(); mode==='files' ? saveDoc() : saveTable(); }
+});
+function confirmDiscard(){ return !(DIRTY || TDIRTY()) || confirm('You have unsaved changes. Discard them?'); }
+$('#sideTog').checked = lsGet('noside','0')==='1'; document.body.classList.toggle('noside', $('#sideTog').checked);
+$('#sideTog').onchange = e => { document.body.classList.toggle('noside', e.target.checked); lsSet('noside', e.target.checked?'1':'0'); };
+
+// ------------------------------------------------------------------ file list
+document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on')); c.classList.add('on');
+  kindFilter = c.dataset.k; renderFiles();
+});
+$('#fsearch').oninput = renderFiles;
+$('#refreshBtn').onclick = () => refreshFiles(true);
+let showVanilla = lsGet('vanilla','1') !== '0', onlyMods = lsGet('onlymods','0')==='1';
+$('#vanTog').checked = showVanilla; $('#modTog').checked = onlyMods;
+$('#vanTog').onchange = e => { showVanilla = e.target.checked; lsSet('vanilla', showVanilla?'1':'0'); renderFiles(); };
+$('#modTog').onchange = e => { onlyMods = e.target.checked; lsSet('onlymods', onlyMods?'1':'0'); renderFiles(); };
+async function refreshFiles(manual){
+  const before = new Set(FILES.filter(f=>f.src==='mods').map(f=>f.path.toLowerCase()));
+  await loadFiles(true);
+  const added = FILES.filter(f=>f.src==='mods' && !before.has(f.path.toLowerCase())).length;
+  const cur = DOC && mode==='files' && FILES.find(f=>f.src==='mods' && f.path.toLowerCase()===DOC.path.toLowerCase());
+  const changed = !!(cur && DOC.mtime != null && Math.abs(cur.mtime - DOC.mtime) > 0.001);
+  const parts = [];
+  if (added) parts.push(`${added} new file${added>1?'s':''} in Mods`);
+  if (changed) parts.push(DIRTY ? `${DOC.path} changed on disk; you have unsaved edits, press Reload to take the disk version` : `${DOC.path} changed on disk and was reloaded`);
+  if (changed && !DIRTY) await openFile(DOC.path, true);
+  if (parts.length) status(parts.join(' · '), changed && DIRTY ? 'err' : '');
+  else if (manual) status('File list is up to date');
+}
+let lastFocusRefresh = 0;
+window.addEventListener('focus', () => {
+  if (Date.now()-lastFocusRefresh < 3000) return;
+  lastFocusRefresh = Date.now(); refreshFiles(false).catch(()=>{});
+});
+async function loadFiles(quiet){
+  const j = await api('/api/files'); FILES = j.files;
+  GAME = j.game; sessionInfo = j; features = j.features; STARS = features.stars;
+  $('#settingsBtn').disabled = false;
+  $('#settingsBtn').textContent = 'Settings · ' + j.version;
+  $('#apptitle').textContent = j.title + ' SGO Editor'; document.title = j.title + ' SGO Editor';
+  renderFiles();
+  if (quiet) return;
+  if (!j.hasMods || !j.winmm) {
+    status('Vanilla browsing available. ' + (!j.hasMods ? 'Saving creates Mods. ' : '') +
+      (!j.winmm ? 'Check your mod loader before playing. ' : '') + 'See Settings.');
+    return;
+  }
+  const nv = FILES.filter(f=>f.src==='vanilla').length;
+  status(`${FILES.length-nv} SGO files in ${j.mods}` + (j.cpk.length ? ` · ${nv} more vanilla files in Root.cpk` : ' · Root.cpk not found (vanilla files unavailable)'));
+}
+function renderFiles(){
+  const q = $('#fsearch').value.trim().toLowerCase();
+  const out = [];
+  for (const f of FILES){
+    const k = f.kind==='weapontable'||f.kind==='weapontext' ? 'weapon' : f.kind;
+    if (kindFilter!=='all' && k!==kindFilter) continue;
+    if ((!showVanilla || onlyMods) && f.src==='vanilla') continue;
+    if (q && !f.path.toLowerCase().includes(q) && !(f.name||'').toLowerCase().includes(q)) continue;
+    const cur = DOC && DOC.path.toLowerCase()===f.path.toLowerCase() ? ' on' : '';
+    const van = f.src==='vanilla';
+    const tip = `${f.path}${f.name?' — '+f.name:''} — ${(f.size/1024).toFixed(1)} KB` + (van ? '\nVanilla (Root.cpk): saving copies it into Mods' : '');
+    out.push(`<div class="${cur}${van?' van':''}" data-p="${esc(f.path)}" title="${esc(tip)}"><span class="k">${van?'cpk ':''}${(f.size/1024).toFixed(0)}K</span>${esc(f.path.replace(/^[^/]*\//,''))}${f.name?`<span class="en">${esc(f.name)}</span>`:''}</div>`);
+    if (out.length>4000) break;
+  }
+  $('#flist').innerHTML = out.join('') || '<div class="meta">no files</div>';
+  $('#flist').querySelectorAll('div[data-p]').forEach(d => d.onclick = () => openFile(d.dataset.p));
+}
+
+// ------------------------------------------------------------------ labels / schemas
+function secOf(kind){ return kind==='weapon' ? 'weapon' : kind==='object' ? 'object' : kind==='config' ? 'config' : null; }
+function labelFor(kind, name){
+  const sec = secOf(kind);
+  let lab = (sec && LABELS[sec] && LABELS[sec][name]) || (LABELS['*']||{})[name] || null;
+  if (kind==='weapon' && name==='Ammo_CustomParameter'){
+    const s = cpSchema();
+    if (s) lab = Object.assign({}, lab||{}, {items: s.items, help: [lab&&lab.help, s.help].filter(Boolean).join('\n\n'), schema: s.name});
+  }
+  return lab;
+}
+function resolveLab(it){
+  if (it==null) return null;
+  if (typeof it === 'string') return {label: it};
+  if (it.ref){ const b = (LABELS._blocks||{})[it.ref]; if (!b) return {label: it.label||it.ref}; return Object.assign({}, b, it.label?{label:it.label}:{}); }
+  return it;
+}
+function strVar(n){ const v = varByName(n); return v && v.t==='string' ? v.v : ''; }
+function cpSchema(){
+  const cp = LABELS.cp || {}; const cls = strVar('AmmoClass'), sc = strVar('xgs_scene_object_class');
+  let name = cp[cls] ? cls : cp[sc] ? sc : null; if (!name) return null;
+  let s = cp[name];
+  if (s.game && s.game !== GAME) return null;   // layout checked for one game only
+  if (s.switch != null){
+    const node = varByName('Ammo_CustomParameter'); const k = node && node.t==='ptr' && node.v[s.switch];
+    s = k ? s.cases[String(k.v)] : null; if (!s) return null;
+  }
+  return Object.assign({name}, s);
+}
+
+// ------------------------------------------------------------------ document editor
+async function openFile(path, force){
+  if (!force && !confirmDiscard()) return;
+  if (/(^|\/)_?weapontable\.sgo$/i.test(path) && !force && confirm('Open this in the Weapon Table view (with level conversion)?\n\nCancel = raw tree editor.')) { showTable(); return; }
+  status('Loading '+path+'…');
+  try{
+    DOC = await api('/api/open?path='+encodeURIComponent(path));
+  }catch(e){ status(e.message,'err'); return; }
+  LABELS = DOC.labels || {}; DIRTY = 0; TXE = null; LVE = null; mode='files';
+  const fk = /^weapon/.test(DOC.kind) ? 'weapon' : DOC.kind;
+  if (kindFilter!=='all' && kindFilter!==fk){ kindFilter = fk; document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', x.dataset.k===fk)); }
+  location.hash = 'file='+encodeURIComponent(DOC.path);
+  renderDoc(); renderFiles();
+  status(`Opened ${DOC.path} (${DOC.endian}-endian, ${(DOC.size/1024).toFixed(1)} KB)`);
+}
+function markDirty(el){
+  if (el && !el.classList.contains('dirty')){ el.classList.add('dirty'); DIRTY++; }
+  updateSave();
+}
+function updateSave(){ const b=$('#saveBtn'); if (b){ b.disabled=!DIRTY; b.textContent = DIRTY ? `Save (${DIRTY})` : 'Save'; } }
+function varIndex(n){ if(!DOC) return -1; const e = DOC.names.find(x=>x[0]===n); return e ? e[1] : -1; }
+function varByName(n){ const i = varIndex(n); return i>=0 ? DOC.vars[i] : null; }
+function num(n){ const v = varByName(n); return valAt(v, STAR); }
+function at(node, ...idx){ let n = node; for (const i of idx){ if (!n || n.t!=='ptr' || i>=n.v.length) return null; n = n.v[i]; } return n; }
+function preview(n){
+  if (!n) return '';
+  if (n.t==='ptr') return '['+n.v.map(preview).join(', ')+']';
+  if (n.t==='string') return JSON.stringify(n.v);
+  if (n.t==='data') return `<${n.len} bytes>`;
+  return n.t==='float' ? shortF(n.v) : String(n.v);
+}
+
+function renderDoc(){
+  const v = $('#view'); const scroll = v.scrollTop;
+  BIND = new Map();
+  const nChanged = computeVmod();
+  const sec = secOf(DOC.kind);
+  const groups = new Map(); const order = [];
+  if (sec && LABELS[sec]) for (const k in LABELS[sec]) { const g = LABELS[sec][k].group || ''; if (!groups.has(g)){ groups.set(g,[]); order.push(g);} }
+  if (!groups.has('')) groups.set('',[]);
+  const unl = [];
+  const labOrder = sec && LABELS[sec] ? Object.keys(LABELS[sec]) : [];
+  const names = DOC.names.slice().sort((a,b)=>{ const ia=labOrder.indexOf(a[0]), ib=labOrder.indexOf(b[0]); return (ia<0?1e9:ia)-(ib<0?1e9:ib); });
+  let cpRow = null;
+  for (const [n,i] of names){
+    const lab = labelFor(DOC.kind, n);
+    const cpv = DOC.vars[i];
+    if (DOC.kind==='weapon' && n==='Ammo_CustomParameter' && cpv.t==='ptr' && cpv.v.length){ cpRow = [n,i,lab]; continue; }
+    if (lab && lab.group!=null) groups.get(lab.group||'').push([n,i,lab]); else unl.push([n,i,lab]);
+  }
+  const t = DOC.table, name = (DOC.text && DOC.text.name) || (t && t.name) || (DOC.monster && DOC.monster.name) || '';
+  let html = `<div class="toolbar">
+      <h2>${name?`<span class="nm">${esc(name)}</span>`:''}${esc(DOC.path)}</h2>
+      <button id="saveBtn" class="btn primary"${DIRTY?'':' disabled'} onclick="saveDoc()">${DIRTY ? `Save (${DIRTY})` : 'Save'}</button>
+      <button class="btn" onclick="openFile(DOC.path,true)" title="Discard edits and reload from disk">Reload</button>
+      ${DOC.kind==='object' && DOC.source==='mods' && !DOC.in_vanilla ? `<button class="btn" onclick="openObjectRename()" title="Change this object's file name. Every app:/Object/… path to it in your Mods SGO files (summon weapons, other objects) is updated too.">Rename…</button>` : ''}
+      ${DOC.kind==='object' ? `<button class="btn" onclick="openObjectClone()" title="Copy this object to a new file in Mods\\Object (no balancing; optionally without item drops)">Clone…</button>` : ''}
+      ${features.weaponClone && DOC.kind==='weapon' && DOC.table ? `<button class="btn" onclick="openClone(DOC.path)" title="Make a new weapon from this one: new file, new weapon-table row, new text in every language">Clone…</button>` : ''}
+      ${features.weaponClone && DOC.kind==='weapon' && DOC.table && DOC.source==='mods' && !DOC.in_vanilla ? `<button class="btn" onclick="openRename()" title="Change this added weapon's file name and ID (table row, file and clone notes together). Its row position stays, so saves and text are unaffected.">Rename…</button>` : ''}
+      <input id="vsearch" placeholder="Find field…" style="font-family:inherit;width:160px">
+      ${features.textSync && DOC.kind==='weapon' ? `<label class="tog" title="When you save, rewrite this weapon's numbers in WEAPONTEXT (English, plus any other language already in Mods)"><input type="checkbox" id="syncTog"> Update weapon text on save</label>` : ''}
+      <label class="tog"><input type="checkbox" id="advTog"> Structure editing</label>
+      ${DOC.vanilla_vars ? `<label class="tog" title="Show only the fields this Mods file changes from the vanilla game (plus fields you are editing now)"><input type="checkbox" id="chgTog"> Changed only</label>` : ''}
+      <span class="meta">${DOC.vanilla_vars ? `<span class="vmodcount" title="Fields whose value differs from the vanilla copy in Root.cpk (shown in purple)">${nChanged} field${nChanged===1?'':'s'} changed from vanilla</span> · ` : ''}${DOC.source==='vanilla' ? 'vanilla (Root.cpk)' : DOC.in_vanilla ? 'Mods (overrides Root.cpk)' : 'Mods'} · ${DOC.endian}-endian · ${DOC.vars.length} vars · ${(DOC.size/1024).toFixed(1)} KB</span>
+    </div>`;
+  if (DOC.source==='vanilla')
+    html += `<div class="vanbar"><b>Vanilla file</b> read from Root.cpk. Saving writes your edited copy to <code>Mods\\${esc(DOC.path.replace(/\//g,'\\'))}</code>; the game archive is never changed.</div>`;
+  html += `<div id="hero" class="hero"></div><div id="fields"></div>`;
+  v.innerHTML = html;
+  const fields = $('#fields');
+  // [key, title, items, cls]; key = the labels.json group name, '@cp' or '@other' (used by "_layout")
+  const all = order.filter(g=>groups.get(g).length).map(g=>[g||'General', g||'General', groups.get(g)]);
+  if (groups.get('').length && !order.includes('')) all.unshift(['General', 'General', groups.get('')]);
+  if (cpRow){
+    const s = cpSchema();
+    all.unshift(['@cp', `Bullet-class parameters · ${strVar('AmmoClass') || strVar('xgs_scene_object_class') || ''}${s?'':' (no layout yet; add one under "cp" in labels.json)'}`, [cpRow], 'full']);
+  }
+  if (unl.length) all.push(['@other', sec ? 'Other (no label yet — add to labels.json)' : 'Variables', unl]);
+  const groupDiv = (title, items, cls) => {
+    const gd = document.createElement('div'); gd.className='group'+(cls?' '+cls:'');
+    gd.innerHTML = `<h3>${esc(title)}</h3>`;
+    for (const [n,i,lab] of items) gd.appendChild(fieldRow(n, i, lab));
+    return gd;
+  };
+  const lay = sec && LABELS._layout && LABELS._layout[sec];
+  if (lay && Array.isArray(lay.columns) && lay.columns.length > 1){
+    // stacked columns, e.g. Damage / Ammo / bullet class / Identity  |  Firing / Reload / Secondary / Visual
+    fields.className = 'cols';
+    const wrap = document.createElement('div'); wrap.className='colwrap'; fields.appendChild(wrap);
+    const used = new Set();
+    for (const keys of lay.columns){
+      const col = document.createElement('div'); col.className='col'; wrap.appendChild(col);
+      for (const k of keys){ const g = all.find(x=>x[0]===k); if (g && !used.has(g)){ used.add(g); col.appendChild(groupDiv(g[1], g[2])); } }
+    }
+    const rest = all.filter(g=>!used.has(g));
+    if (rest.length){ const r = document.createElement('div'); r.className='rest'; fields.appendChild(r); for (const g of rest) r.appendChild(groupDiv(g[1], g[2], g[3] || (g[0]==='@other' ? 'full' : ''))); }
+  } else {
+    fields.className = '';
+    for (const [, title, items, cls] of all) fields.appendChild(groupDiv(title, items, cls));
+  }
+  if ($('#chgTog')){
+    $('#chgTog').checked = lsGet('onlychg','0')==='1'; fields.classList.toggle('onlychg', $('#chgTog').checked);
+    $('#chgTog').onchange = e => { lsSet('onlychg', e.target.checked?'1':'0'); fields.classList.toggle('onlychg', e.target.checked); hideEmptyGroups(); };
+  }
+  hideEmptyGroups();
+  $('#advTog').checked = document.body.classList.contains('advanced');
+  $('#advTog').onchange = e => { document.body.classList.toggle('advanced', e.target.checked); };
+  if ($('#syncTog')){ $('#syncTog').checked = lsGet('synctext','1')==='1'; $('#syncTog').onchange = e => { lsSet('synctext', e.target.checked?'1':'0'); renderTextCard(); }; }
+  $('#vsearch').oninput = e => {
+    const q = e.target.value.trim().toLowerCase();
+    fields.querySelectorAll('.row').forEach(r => r.style.display = !q || r.dataset.s.includes(q) ? '' : 'none');
+    fields.querySelectorAll('.group').forEach(g => g.style.display = [...g.querySelectorAll('.row')].some(r=>r.style.display!=='none') ? '' : 'none');
+  };
+  buildHero();
+  v.scrollTop = scroll;
+}
+
+function fieldRow(name, idx, lab){
+  const r = document.createElement('div'); r.className='row';
+  r.dataset.s = (name+' '+(lab?lab.label+' '+(lab.help||''):'')).toLowerCase();
+  r.dataset.var = name;
+  const tip = lab && lab.help ? ` title="${esc(lab.help)}"` : '';
+  r.innerHTML = `<div class="lab"${tip}><span class="l">${esc(lab&&lab.label?lab.label:name)}</span>${lab&&lab.label?`<span class="n">${esc(name)}</span>`:''}</div><div class="val"></div>`;
+  const holder = {get v(){return DOC.vars[idx];}, set v(x){DOC.vars[idx]=x;}};
+  const val = r.querySelector('.val');
+  val.appendChild(editor(holder, lab, 0));
+  const vd = document.createElement('div'); vd.className='vdiff'; val.appendChild(vd);
+  r._vdiff = () => { r.classList.toggle('vmod', vanDiff(name, idx, vd)); r.classList.toggle('dirtyrow', !!r.querySelector('.dirty')); };
+  r._vdiff();
+  return r;
+}
+// "vanilla: X  ↺" under fields that differ from the archive copy
+function vanDiff(name, idx, el){
+  const vv = DOC.vanilla_vars && DOC.vanilla_vars[name];
+  if (!vv){ el.innerHTML=''; return false; }
+  const a = preview(vv), b = preview(DOC.vars[idx]);
+  if (a===b){ el.innerHTML=''; return false; }
+  el.innerHTML = `vanilla: ${esc(a.length>140 ? a.slice(0,140)+'…' : a)}<button class="btn small" title="Put the vanilla value back (not saved until you press Save)">↺ revert</button>`;
+  el.querySelector('button').onclick = () => { DOC.vars[idx] = JSON.parse(JSON.stringify(vv)); DIRTY++; renderDoc(); updateSave(); onEdit(); };
+  return true;
+}
+function hideEmptyGroups(){
+  const f = $('#fields'); if (!f) return;
+  const only = f.classList.contains('onlychg');
+  f.querySelectorAll('.group').forEach(g => g.style.display = !only || g.querySelector('.row.vmod,.row.dirtyrow') ? '' : 'none');
+}
+
+// holder: object with get/set v -> node json. lab: {label, help, unit, items}
+function editor(holder, lab, depth){
+  const node = holder.v;
+  const wrap = document.createElement('span');
+  if (isNum(node)) return scalarEditor(holder, lab);
+  if (node.t==='string' && lab && lab.choices){
+    // dropdown of allowed values: labels.json "choices" = list or {game id: list}; entries are value or [value, description]
+    const list = (Array.isArray(lab.choices) ? lab.choices : lab.choices[GAME] || []).map(c => Array.isArray(c) ? c : [c, '']);
+    if (list.length){
+      const sel = document.createElement('select'); sel.className = 'str';
+      const known = list.some(c => c[0]===node.v);
+      sel.innerHTML = (known ? '' : `<option value="${esc(node.v)}">${esc(node.v)} (not in list)</option>`)
+        + list.map(([v,h]) => `<option value="${esc(v)}" title="${esc(h)}">${esc(v)}</option>`).join('')
+        + `<option value="\u0000other">Other (type a value)…</option>`;
+      sel.value = node.v;
+      if (VMOD.has(node)){ sel.classList.add('vmod'); sel.title = 'Changed from vanilla'; }
+      const h = document.createElement('span'); h.className = 'hint';
+      const desc = () => { const c = list.find(c => c[0]===node.v); h.textContent = c ? c[1] : ''; };
+      desc();
+      sel.onchange = () => {
+        let v = sel.value;
+        if (v==='\u0000other'){ v = prompt('Value', node.v); if (v===null || v===node.v){ sel.value = node.v; return; } }
+        node.v = v; markDirty(sel); onEdit(); renderDoc();   // re-render: the class decides which cards/fields apply
+      };
+      wrap.appendChild(sel); wrap.appendChild(document.createTextNode(' ')); wrap.appendChild(h);
+      return wrap;
+    }
+  }
+  if (node.t==='string'){
+    const long = node.v.length>70 || node.v.includes('\n');
+    const el = document.createElement(long?'textarea':'input');
+    if (!long) el.className='str';
+    el.value = node.v; el.spellcheck=false;
+    if (VMOD.has(node)){ el.classList.add('vmod'); el.title = 'Changed from vanilla'; }
+    el.oninput = () => { node.v = el.value; markDirty(el); onEdit(); };
+    // Structure editing: wrap the string into a one-item list (e.g. a squad's single vehicle object -> list of soldiers)
+    const toList = () => {
+      const b = document.createElement('button'); b.className = 'btn small adv'; b.textContent = '→ list';
+      b.title = 'Turn this text into a list holding it as its only item. Use "+ add" on the list to add more.';
+      b.onclick = () => { holder.v = {t:'ptr', v:[{t:'string', v:node.v}]}; DIRTY++; updateSave(); renderDoc(); onEdit(); };
+      return b;
+    };
+    if (/^app:\/(object|weapon)\/.+\.sgo$/i.test(node.v)){
+      wrap.appendChild(el);
+      const a = document.createElement('a'); a.className='open hint'; a.textContent='open'; a.title='Open this file';
+      a.onclick = () => openFile((/^app:\/object/i.test(node.v)?'OBJECT/':'WEAPON/') + node.v.replace(/^.*\//,''));
+      wrap.appendChild(a); wrap.appendChild(document.createTextNode(' ')); wrap.appendChild(toList()); return wrap;
+    }
+    wrap.innerHTML = `<span class="badge">str</span>`; wrap.appendChild(el); wrap.appendChild(document.createTextNode(' ')); wrap.appendChild(toList()); return wrap;
+  }
+  if (node.t==='data'){
+    wrap.className='data'; wrap.textContent = `binary blob · ${node.len.toLocaleString()} bytes`+(node.head?` · ${node.head}…`:'')+' (kept as-is)';
+    return wrap;
+  }
+  // ptr
+  if (isTupNode(node)) return starEditor(holder, lab);
+  const kids = node.v;
+  const items = lab && lab.items;
+  const subLab = i => resolveLab(items && items[i]);
+  const simple = kids.length && kids.length<=8 && kids.every(isNum) && !(STARS && kids.length===6);
+  if (simple){
+    const d = document.createElement('div'); d.className='inline';
+    kids.forEach((k,i)=>{
+      const sl = subLab(i);
+      const it = document.createElement('span'); it.className='it';
+      it.innerHTML = `<span class="ilab"${sl&&sl.help?` title="${esc(sl.help)}"`:''}>${esc(sl&&sl.label?sl.label:'['+i+']')}</span>`;
+      it.appendChild(scalarEditor(childHolder(node,i), sl, true));
+      d.appendChild(it);
+    });
+    d.appendChild(structButtons(holder, node));
+    return d;
+  }
+  const det = document.createElement('details');
+  const sum = document.createElement('summary');
+  const lbl = lab && lab.label && depth>0 ? `<span class="sl">${esc(lab.label)}</span> · ` : '';
+  if (VANY.has(node)){ sum.classList.add('vmod'); sum.title = 'Contains values changed from vanilla'; }
+  sum.innerHTML = lbl + esc(kids.length ? `list · ${kids.length} item${kids.length>1?'s':''}` + (kids.length<=4 && !items ? ' — '+preview(node).slice(0,90) : '') : 'empty list');
+  det.appendChild(sum);
+  let built = false;
+  const build = () => {
+    if (built) return; built = true;
+    const box = document.createElement('div');
+    kids.forEach((k,i)=>{
+      const c = document.createElement('div'); c.className='child';
+      const sl = subLab(i);
+      const nm = sl && sl.label;
+      c.innerHTML = `<span class="idx${nm?' named':''}"${sl&&sl.help?` title="${esc(sl.help)}"`:''}>${nm?`<span class="ix">[${i}]</span>${esc(sl.label)}`:'['+i+']'}</span>`;
+      const ed = editor(childHolder(node,i), sl, depth+1);
+      c.appendChild(ed);
+      const b = document.createElement('span'); b.className='adv';
+      b.innerHTML = `<button class="btn small" title="Duplicate this item">dup</button> <button class="btn small" title="Remove this item">del</button>`;
+      b.children[0].onclick = () => { kids.splice(i+1,0,JSON.parse(JSON.stringify(kids[i]))); structChanged(det, holder, lab, depth); };
+      b.children[1].onclick = () => { kids.splice(i,1); structChanged(det, holder, lab, depth); };
+      c.querySelector('.idx').appendChild(b);   // under the label, so the value keeps the row's width
+      box.appendChild(c);
+    });
+    box.appendChild(structButtons(holder, node, det, lab, depth));
+    det.appendChild(box);
+  };
+  det.addEventListener('toggle', () => { if (det.open) build(); });
+  // open small lists, and labelled (schema) lists down to a few levels
+  if ((depth===0 && kids.length && kids.length<=6) || (items && depth<3 && kids.length<=24)) { det.open = true; build(); }
+  wrap.appendChild(det);
+  return wrap;
+}
+function structButtons(holder, node, det, lab, depth){
+  const s = document.createElement('span'); s.className='adv';
+  s.innerHTML = `<button class="btn small" title="Append an item (copy of the last one, or int 0)">+ add</button>`;
+  s.children[0].onclick = () => {
+    const kids = node.v;
+    kids.push(kids.length ? JSON.parse(JSON.stringify(kids[kids.length-1])) : {t:'int', v:0});
+    if (det) structChanged(det, holder, lab, depth); else { DIRTY++; updateSave(); renderDoc(); }
+  };
+  return s;
+}
+function structChanged(det, holder, lab, depth){
+  DIRTY++; updateSave();
+  const ne = editor(holder, lab, depth);
+  const d2 = ne.querySelector('details') || ne;
+  if (d2.tagName==='DETAILS'){ d2.open = true; d2.dispatchEvent(new Event('toggle')); }
+  ne.classList.add('dirty');
+  det.parentNode.replaceWith(ne);
+  onEdit();
+}
+function childHolder(node, i){ return {get v(){return node.v[i];}, set v(x){node.v[i]=x;}}; }
+
+function bind(node, inp){ let s = BIND.get(node); if (!s){ s = new Set(); BIND.set(node, s); } s.add(inp); }
+function scalarEditor(holder, lab, compact){
+  const node = holder.v;
+  const s = document.createElement('span');
+  const badge = document.createElement('span'); badge.className='badge'; badge.textContent = node.t==='int'?'int':'float';
+  badge.title = 'Click (with Structure editing on) to switch int ↔ float';
+  badge.onclick = () => {
+    if (!document.body.classList.contains('advanced')) return;
+    const n = holder.v;
+    if (n.t==='int'){ n.t='float'; n.v=f32(n.v); } else { n.t='int'; n.v=Math.trunc(n.v); }
+    badge.textContent = n.t; inp.value = n.t==='float'?shortF(n.v):String(n.v); markDirty(inp); hint(); onEdit();
+  };
+  const inp = document.createElement('input'); inp.className='num'; inp.spellcheck=false;
+  inp.value = node.t==='float' ? shortF(node.v) : String(node.v);
+  if (VMOD.has(node)){ inp.classList.add('vmod'); inp.title = 'Changed from vanilla'; }
+  bind(node, inp);
+  const h = document.createElement('span'); h.className='hint';
+  const hint = () => {
+    const n = holder.v; let t='';
+    if (lab && lab.unit==='frames') t = `= ${(Number(n.v)/60).toFixed(2)} s`;
+    if (lab && lab.unit==='frames' && /interval/i.test(lab.label||'') && Number(n.v)>0) t += ` · ${(60/Number(n.v)).toFixed(2)}/s`;
+    h.textContent = t;
+  };
+  inp.oninput = () => {
+    const n = holder.v; const txt = inp.value.trim();
+    let ok;
+    if (n.t==='int'){ ok = /^-?(\d+|0x[0-9a-f]+)$/i.test(txt); if (ok) n.v = parseInt(txt); }
+    else { const x = Number(txt); ok = txt!=='' && !isNaN(x); if (ok) n.v = f32(x); }
+    inp.style.color = ok ? '' : 'var(--bad)';
+    if (ok){
+      markDirty(inp); hint();
+      for (const o of BIND.get(n) || []) if (o!==inp){ o.value = inp.value; o.classList.add('dirty'); if (o._hint) o._hint(); }
+      onEdit();
+    }
+  };
+  inp._hint = hint;
+  if (!compact) s.appendChild(badge);
+  s.appendChild(inp); if (!compact || (lab && lab.unit)) s.appendChild(h);
+  if (!compact){
+    // Structure editing: replace the number with an empty list (how the game writes "none", e.g. SecondaryFire_Parameter)
+    const none = document.createElement('button'); none.className = 'btn small adv'; none.textContent = '→ empty list';
+    none.title = 'Replace this number with an empty list [] (how the game writes "none"). "+ add" on the list turns it back into a number.';
+    none.onclick = () => { holder.v = {t:'ptr', v:[]}; DIRTY++; updateSave(); renderDoc(); onEdit(); };
+    s.appendChild(document.createTextNode(' ')); s.appendChild(none);
+  }
+  hint();
+  return s;
+}
+// EDF5 upgradeable stat: [value, kind, slot, max stars, spread, curve]
+function starEditor(holder, lab){
+  const node = holder.v;
+  const S = (LABELS.star && LABELS.star.items) || [];
+  const box = document.createElement('div'); box.className='star';
+  const top = document.createElement('div'); top.className='top';
+  top.appendChild(scalarEditor(childHolder(node,0), {label:'value'}, true));
+  const sv = document.createElement('span'); sv.className='sv'; top.appendChild(sv);
+  box.appendChild(top);
+  const parm = document.createElement('div'); parm.className='parm';
+  [1,2,3,4,5].forEach(i => {
+    const sp = document.createElement('span');
+    const sl = S[i] || {label:'['+i+']'};
+    sp.innerHTML = `<span class="ilab"${sl.help?` title="${esc(sl.help)}"`:''}>${esc(sl.label)}</span>`;
+    sp.appendChild(scalarEditor(childHolder(node,i), null, true));
+    parm.appendChild(sp);
+  });
+  box.appendChild(parm);
+  const upd = () => {
+    const t = tupOf(node), isInt = node.v[0].t==='int', mx = t[3]|0;
+    const f = x => isInt ? String(x) : nice(x, 3);
+    const dir = (t[1]&3)===1 ? '↓ better' : (t[1]&3)===0 ? '' : '? kind';
+    sv.innerHTML = `★0 ${f(starVal(t,0,isInt))} · ★5 ${f(starVal(t,5,isInt))} · ★${mx} ${f(starVal(t,mx,isInt))}` +
+      (STAR!==0 && STAR!==5 && STAR<mx ? ` · <b>★${STAR} ${f(starVal(t,STAR,isInt))}</b>` : '') +
+      (lab && lab.unit==='frames' ? ` <span title="at ★${Math.min(STAR,mx)}">(${(starVal(t,STAR,isInt)/60).toFixed(2)} s)</span>` : '') +
+      (dir ? ` <span class="meta">${dir}</span>` : '');
+  };
+  box._upd = upd; STARBOXES.add(box); upd();
+  return box;
+}
+let STARBOXES = new Set();
+
+// ------------------------------------------------------------------ live updates
+let planTimer = null;
+// Zoom needs SecondaryFire_Parameter to be a plain float (vanilla: 2.0 .. 12.0); weapons without zoom
+// have a list there ([] or [0.0]). When the type is switched to 1, turn the list into a float.
+function zoomParamFix(){
+  if (!DOC || DOC.kind!=='weapon') return false;
+  const t = varByName('SecondaryFire_Type'), i = varIndex('SecondaryFire_Parameter');
+  if (!t || !isNum(t) || Number(t.v)!==1 || i<0 || isNum(DOC.vars[i])) return false;
+  const p = DOC.vars[i];
+  const z = p && p.t==='ptr' && p.v.length && isNum(p.v[0]) && Number(p.v[0].v)>0 ? Number(p.v[0].v) : 2.0;
+  DOC.vars[i] = {t:'float', v:f32(z)}; DIRTY++;
+  status(`Zoom on: SecondaryFire_Parameter is now the zoom factor (${z}x). Change it to taste; ↺ revert puts the list back.`);
+  return true;
+}
+// The reverse: every other secondary fire type has a list there in vanilla ([] for dash, boost, shield, ...).
+// When the type is switched away from 1 and the parameter is still the zoom number, make it an empty list.
+function secondaryNoneFix(){
+  if (!DOC || DOC.kind!=='weapon') return false;
+  const t = varByName('SecondaryFire_Type'), i = varIndex('SecondaryFire_Parameter');
+  if (!t || !isNum(t) || Number(t.v)===1 || i<0 || !isNum(DOC.vars[i])) return false;
+  DOC.vars[i] = {t:'ptr', v:[]}; DIRTY++;
+  status(`SecondaryFire_Type ${t.v} takes no parameter: SecondaryFire_Parameter is now an empty list, like the vanilla weapons. ↺ revert puts the number back.`);
+  return true;
+}
+function onEdit(){
+  if (zoomParamFix() || secondaryNoneFix()){ renderDoc(); updateSave(); }
+  for (const b of STARBOXES) if (b.isConnected) b._upd(); else STARBOXES.delete(b);
+  updateHero();
+  document.querySelectorAll('#fields .row').forEach(r => r._vdiff && r._vdiff());
+  if (features.textSync && DOC && DOC.kind==='weapon' && DOC.text){
+    clearTimeout(planTimer);
+    planTimer = setTimeout(async () => {
+      try{
+        const r = await api('/api/textplan', {path: DOC.path, vars: DOC.vars, refs: true});
+        DOC.text = r.text; if (r.refs) DOC.refs = r.refs;
+        renderTextCard(); updateHero();
+      }catch(e){ status('Text preview failed: '+e.message, 'err'); }
+    }, 300);
+  }
+}
+
+// ------------------------------------------------------------------ hero cards (weapon overview)
+let HERO_CALCS = [];
+function calc(fn){ const el = document.createElement('span'); el.className='calc'; HERO_CALCS.push([el, fn]); return el; }
+function updateHero(){
+  for (const [el, fn] of HERO_CALCS){ let v; try{ v = fn(); }catch(e){ v = '—'; } if (v instanceof Node){ el.replaceChildren(v); } else el.innerHTML = v==null ? '—' : v; }
+  const st = $('#statsBody'); if (st) st.innerHTML = statsTable();
+  if (LVE && LVE.upd) LVE.upd();
+  if (!STARS){ const s = $('#keyBody'); if (s) s.innerHTML = keyNumbers(); }
+}
+// an input bound to a node inside the document (by path from a top-level var)
+function nodeInput(varName, path, lab){
+  let n = varByName(varName); let parent = null, key = null;
+  for (const i of path){ if (!n || n.t!=='ptr' || i>=n.v.length) return null; parent = n; key = i; n = n.v[i]; }
+  if (!n || !isNum(n)) return null;
+  const holder = parent ? childHolder(parent, key) : {get v(){return varByName(varName);}, set v(x){DOC.vars[varIndex(varName)]=x;}};
+  return scalarEditor(holder, lab||null, true);
+}
+function kvRow(box, k, ...vals){
+  const kd = document.createElement('span'); kd.className='k'; kd.innerHTML = k; box.appendChild(kd);
+  const vd = document.createElement('span');
+  for (const v of vals){ if (v==null) continue; if (typeof v === 'string'){ const s=document.createElement('span'); s.innerHTML=v; vd.appendChild(s);} else vd.appendChild(v); }
+  box.appendChild(vd);
+}
+function card(title, cls){ const c = document.createElement('div'); c.className='card'+(cls?' '+cls:''); c.innerHTML = `<h3>${title}</h3>`; return c; }
+function kvBox(c){ const b = document.createElement('div'); b.className='kv'; c.appendChild(b); return b; }
+function openLink(path, text){
+  const a = document.createElement('a'); a.className='open'; a.textContent = text; a.title = 'Open '+path;
+  a.onclick = () => openFile(path); return a;
+}
+function objFile(p){ return 'OBJECT/'+p.replace(/^.*\//,''); }
+function wpnFile(p){ return 'WEAPON/'+p.replace(/^.*\//,''); }
+
+function buildHero(){
+  const hero = $('#hero'); hero.innerHTML = ''; HERO_CALCS = [];
+  if (DOC.kind==='object'){ buildObjectHero(hero); updateHero(); return; }
+  if (DOC.kind!=='weapon'){
+    if (DOC.kind==='weapontable') hero.innerHTML = `<div class="card help">Tip: the <a href="#table" onclick="showTable();return false" style="color:var(--accent2)">Weapon Table</a> tab shows this file with names, categories and in-game levels.</div>`;
+    return;
+  }
+  // identity
+  const t = DOC.table;
+  const id = card('Weapon'); const kv = kvBox(id);
+  const nm = (DOC.text && DOC.text.name) || (t && t.name) || strVar('name.en') || '(no name)';
+  kvRow(kv, 'Name', `<span class="big">${esc(nm)}</span>`);
+  if (t && features.scaling) buildLevelRows(kv, t);
+  else if (t) kvRow(kv, 'Level', `<b>Lv ${t.lv}</b> <span class="meta">(stored ${t.level}, table row #${t.index})</span> `, openTableLink());
+  else kvRow(kv, 'Level', '<span class="meta">not in the weapon table (vehicle/AI weapon or unused)</span>');
+  if (t && t.cat_name) kvRow(kv, 'Category', esc(t.cat_name)+` <span class="meta">(${t.cat})</span>`);
+  kvRow(kv, 'Class', `${esc(strVar('xgs_scene_object_class'))} · ${esc(strVar('AmmoClass')||'no bullet')}`);
+  kvRow(kv, 'File', `<span class="pill ${DOC.source==='vanilla'?'van':'mod'}">${DOC.source==='vanilla'?'vanilla':DOC.in_vanilla?'modded':'new (Mods only)'}</span><span class="meta">${esc(DOC.path)}</span>`);
+  if (t && t.stars && STARS) kvRow(kv, 'Star caps', `<span class="meta" title="Weapon table row: highest star level per slot">${t.stars.map((s,i)=>`${esc(slotName(i))}: ${s}`).join(' · ')}</span>`);
+  hero.appendChild(id);
+  // support equipment: effect list right under the identity card
+  const isAcc = strVar('xgs_scene_object_class')==='Weapon_Accessory';
+  if (isAcc) hero.appendChild(buildAccessoryCard());
+  else { const wc = buildWeaponClassCard(); if (wc) hero.appendChild(wc); }
+  // summon / strike
+  const special = buildSpecialCard();
+  if (special) hero.appendChild(special);
+  // stats
+  if (isAcc){ /* no firing stats */ }
+  else if (STARS){
+    const sc = card('Stats <span class="meta">by star level</span>');
+    const bar = document.createElement('div'); bar.className='starbar';
+    bar.innerHTML = `Preview at <b id="starLbl">★${STAR}</b><input type="range" min="0" max="10" step="1" value="${STAR}" id="starRng"><span>each stat stops at its own max ★</span>`;
+    sc.appendChild(bar);
+    const body = document.createElement('div'); body.id='statsBody'; sc.appendChild(body);
+    hero.appendChild(sc);
+    bar.querySelector('#starRng').oninput = e => { STAR = +e.target.value; lsSet('star', STAR); $('#starLbl').textContent='★'+STAR; onStar(); };
+  } else {
+    const sc = card('Key numbers <span class="meta">(approximate, from the fields below)</span>');
+    const body = document.createElement('div'); body.id='keyBody'; body.className='kv'; sc.appendChild(body);
+    hero.appendChild(sc);
+  }
+  // in-game text
+  if (features.textSync && DOC.text !== undefined){
+    const tc = card('In-game text <span class="meta" id="textMeta"></span>', 'wide'); tc.id='textCard';
+    const body = document.createElement('div'); body.id='textBody'; tc.appendChild(body);
+    const ed = document.createElement('div'); ed.className='tedit'; tc.appendChild(ed);
+    hero.appendChild(tc);
+    buildTextEdit(ed);   // first: it creates TXE, which the stat lines' edit mode keeps its state in
+    renderTextCard();
+  }
+  updateHero();
+}
+// ---- level (weapon-table row) + level scaling
+let LVE = null;  // {lv0, lv, st0, st, d}: table level and "stats were made for" level, saved / edited
+function scaleTargets(){
+  const out = [], d = varByName('AmmoDamage');
+  if (strVar('xgs_scene_object_class')==='Weapon_Accessory') return out;   // support equipment has no damage to scale
+  const cp = varByName('Ammo_CustomParameter');
+  const drop = strVar('AmmoClass')==='SmokeCandleBullet01' && at(cp,3) && Number(at(cp,3).v)===1;
+  if (d && !drop){ if (isTupNode(d)) out.push(['Damage', 'damage', d.v[0]]); else if (isNum(d)) out.push(['Damage', 'damage', d]); }
+  if (drop){
+    const m = at(cp,4,3,0);
+    if (m && m.t==='ptr' && m.v.length>=2 && isNum(m.v[0]) && isNum(m.v[1]))
+      out.push(['Vehicle HP ×', 'vehicle_hp', m.v[0]], ['Vehicle damage ×', 'vehicle_dmg', m.v[1]]);
+  }
+  return out;
+}
+function levelFactor(curves, cls, curve, a, b){
+  const c = curves[curve], p = typeof c.p==='object' ? c.p[cls] : c.p;
+  return Math.pow((Math.max(0,b)+c.k) / (Math.max(0,a)+c.k), p);
+}
+// Wing Diver energy: every vanilla WD weapon has star-5 cost = base [1] x 2^(min(level,100)/25)
+function energyFor(base, lv){ return f32(base * Math.pow(2, Math.min(Math.max(lv,0),100)/25)); }
+function energyTarget(){   // {node (the star-5 value), base, label} for the open Wing Diver weapon or core, else null
+  if (!DOC.scaling || DOC.scaling.cls!=='Wing Diver') return null;
+  const ec = varByName('EnergyChargeRequire');
+  if (!ec || ec.t!=='ptr' || ec.v.length<2 || !isNum(ec.v[1]) || !(Number(ec.v[1].v)>0)) return null;
+  const node = isTupNode(ec.v[0]) ? ec.v[0].v[0] : (ec.v[0].t==='float' ? ec.v[0] : null);   // Reverse Core S: plain number
+  if (!node) return null;
+  return {node, base: Number(ec.v[1].v), label: strVar('xgs_scene_object_class')==='Weapon_Accessory' ? 'Max energy' : 'Energy cost'};
+}
+function classOfCat(cat){ return cat<100 ? 'Ranger' : cat<200 ? 'Wing Diver' : cat<300 ? 'Fencer' : 'Air Raider'; }
+function niceScaled(x, isInt){
+  if (isInt) return Math.round(x);
+  const a = Math.abs(x);
+  return f32(a>=100 ? Math.round(x) : a>=10 ? Math.round(x*10)/10 : a>=0.1 ? Math.round(x*100)/100 : Math.round(x*1e4)/1e4);
+}
+function fmtNum(n, v){ return n.t==='float' ? shortF(v) : String(v); }
+function syncLvDirty(){
+  const d = (LVE.lv!==LVE.lv0 ? 1 : 0) + (LVE.st!==LVE.st0 ? 1 : 0);
+  DIRTY += d - LVE.d; LVE.d = d; updateSave();
+}
+function buildLevelRows(kv, t){
+  const sc = DOC.scaling;
+  if (!LVE) LVE = {lv0: t.lv, lv: t.lv, st0: sc ? sc.stats_lv : t.lv, st: sc ? sc.stats_lv : t.lv, d: 0};
+  const mkIn = (v, id, title) => { const i = document.createElement('input'); i.className='num'; i.id=id; i.value=v; i.style.width='56px'; i.inputMode='numeric'; i.title=title; return i; };
+  const lvIn = mkIn(LVE.lv, 'lvIn', 'In-game level (weapon table). Saved with the weapon.');
+  const lvMeta = document.createElement('span'); lvMeta.className = 'meta';
+  kvRow(kv, 'Level', 'Lv ', lvIn, ' ', lvMeta, ' ', openTableLink());
+  const targets = sc ? scaleTargets() : [];
+  const en = sc ? energyTarget() : null;
+  const enOff = () => en && Math.abs(energyFor(en.base, LVE.lv) - Number(en.node.v)) > 1e-3 * Math.max(1, Math.abs(en.base));
+  let stIn = null, info = null, btn = null;
+  const upd = () => {
+    lvIn.classList.toggle('dirty', LVE.lv!==LVE.lv0);
+    lvMeta.textContent = LVE.lv!==LVE.lv0 ? `(was Lv ${LVE.lv0}; stored as ${shortF(rawFor(LVE.lv))} on save)` : `(stored ${t.level}, table row #${t.index})`;
+    if (!stIn) return;
+    stIn.classList.toggle('dirty', LVE.st!==LVE.st0);
+    const enTxt = enOff() ? `${en.label} ${shortF(Number(en.node.v))} → <b>${shortF(energyFor(en.base, LVE.lv))}</b> <span class="meta" title="base ${shortF(en.base)} × 2^(Lv ÷ 25), like every vanilla Wing Diver weapon and core">(base ${shortF(en.base)} at Lv ${LVE.lv})</span>` : '';
+    if (LVE.st===LVE.lv){
+      info.innerHTML = enTxt ? enTxt : '<span class="meta">stats match this level</span>'; btn.disabled = !enTxt; return;
+    }
+    info.innerHTML = targets.map(([lab, curve, n]) => {
+      const f = levelFactor(sc.curves, sc.cls, curve, LVE.st, LVE.lv);
+      return `${esc(lab)} ${fmtNum(n, n.v)} → <b>${fmtNum(n, niceScaled(n.v*f, n.t==='int'))}</b> <span class="meta">×${nice(f,2)}</span>`;
+    }).concat(enTxt ? [enTxt] : []).join(' · ');
+    btn.disabled = false;
+  };
+  LVE.upd = upd;
+  lvIn.oninput = () => {
+    const ok = /^\d+$/.test(lvIn.value.trim()); lvIn.style.color = ok ? '' : 'var(--bad)'; if (!ok) return;
+    LVE.lv = +lvIn.value.trim(); syncLvDirty(); upd();
+  };
+  if (targets.length || en){
+    const box = document.createElement('span');
+    stIn = mkIn(LVE.st, 'stIn', 'The level the current numbers were made for. Vanilla weapons: their own level. Clones: the source weapon\'s level until you scale them.');
+    info = document.createElement('span');
+    btn = document.createElement('button'); btn.className='btn small'; btn.textContent='Scale stats';
+    btn.title = 'Multiply damage (and a summoned vehicle\'s HP × / damage ×) by how much vanilla EDF 5 strengthens the same weapon between these levels. Wing Diver energy cost (or a core\'s max energy) is set to base × 2^(Lv ÷ 25), the rule every vanilla Wing Diver weapon and core follows. Other stats are left alone; nothing is written until you Save.';
+    box.append('stats made for Lv ', stIn, ' → ', info, ' ', btn);
+    kvRow(kv, `<span title="${esc(btn.title)}">Level scaling</span>`, box);
+    stIn.oninput = () => {
+      const ok = /^\d+$/.test(stIn.value.trim()); stIn.style.color = ok ? '' : 'var(--bad)'; if (!ok) return;
+      LVE.st = +stIn.value.trim(); syncLvDirty(); upd();
+    };
+    btn.onclick = () => {
+      const msg = [];
+      const put = (lab, n, nv) => {
+        const old = n.v; n.v = nv; msg.push(`${lab} ${fmtNum(n, old)} → ${fmtNum(n, nv)}`);
+        const ins = BIND.get(n) || new Set();
+        for (const o of ins){ o.value = fmtNum(n, nv); markDirty(o); if (o._hint) o._hint(); }
+        if (!ins.size){ DIRTY++; updateSave(); }
+      };
+      if (LVE.st!==LVE.lv) for (const [lab, curve, n] of targets){
+        const f = levelFactor(sc.curves, sc.cls, curve, LVE.st, LVE.lv);
+        put(lab, n, niceScaled(n.v*f, n.t==='int'));
+      }
+      if (enOff()) put(en.label, en.node, energyFor(en.base, LVE.lv));
+      LVE.st = LVE.lv; stIn.value = LVE.lv; syncLvDirty(); upd(); onEdit();
+      status(`Scaled for Lv ${LVE.lv}: ${msg.join(', ')} (not saved yet)`, 'ok');
+    };
+  }
+  upd();
+}
+function openTableLink(){ const a = document.createElement('a'); a.className='open'; a.textContent='weapon table'; a.onclick=()=>showTable(DOC.table && DOC.table.id); return a; }
+function onStar(){ for (const b of STARBOXES) if (b.isConnected) b._upd(); updateHero(); renderTextCard(); }
+
+function statsTable(){
+  const rows = [];
+  for (const [n, i] of DOC.names){
+    const node = DOC.vars[i];
+    const subs = isTupNode(node) ? [[n, node]] : (node && node.t==='ptr') ? node.v.map((k,j)=>[`${n}[${j}]`, k]).filter(([,k])=>isTupNode(k)) : [];
+    for (const [nm, k] of subs){
+      const lab = labelFor('weapon', n);
+      const t = tupOf(k), isInt = k.v[0].t==='int', mx = t[3]|0;
+      const f = x => isInt ? String(x) : nice(x, 3);
+      const cur = Math.min(STAR, mx);
+      rows.push(`<tr><td title="${esc(nm)} · max ★${mx} · star slot ${t[2]}${lab&&lab.help?'\n'+esc(lab.help):''}">${esc(lab&&lab.label?lab.label:nm)}${nm!==n?' <span class="meta">'+esc(nm.slice(n.length))+'</span>':''}</td>
+        <td>${f(starVal(t,0,isInt))}</td><td>${f(starVal(t,5,isInt))}</td><td title="★${mx}">${f(starVal(t,mx,isInt))}</td><td class="cur">${f(starVal(t,cur,isInt))}</td></tr>`);
+    }
+  }
+  const derived = derivedNumbers();
+  return (rows.length ? `<table class="st"><tr><th>Stat</th><th>★0</th><th>★5</th><th>★max</th><th>★${STAR}</th></tr>${rows.join('')}</table>` : '<div class="meta">No star-upgradeable stats.</div>') +
+    (derived.length ? `<div class="kv" style="margin-top:8px">${derived.map(([k,v])=>`<span class="k">${k}</span><span>${v}</span>`).join('')}</div>` : '');
+}
+// numbers worked out from several fields, at the preview star level
+function derivedNumbers(){
+  const out = [];
+  const dmg=num('AmmoDamage'), fc=num('FireCount')||1, fi=num('FireInterval'), mag=num('AmmoCount'), rt=num('ReloadTime'),
+        spd=num('AmmoSpeed'), alive=num('AmmoAlive'), rtype=num('ReloadType'),
+        bc=num('FireBurstCount')||1, bi=num('FireBurstInterval')||0;
+  const cls = strVar('AmmoClass');
+  const summonish = /SmokeCandle|SupportUnit|Decoy|Barrier|SentryGun/.test(cls) || /RadioContact|LaserMarker|Accessory/.test(strVar('xgs_scene_object_class'));
+  if (spd!=null && alive!=null && !summonish) out.push(['Range', `<b>${nice(spd*alive,1)}</b> m <span class="meta">(speed ${nice(spd*60,1)} m/s × ${nice(alive/60)} s)</span>`]);
+  if (!summonish && dmg!=null && fi!=null){
+    const cycle = Math.max(1, fi||0) + (bc>1 ? (bc-1)*bi : 0);
+    const rof = 60*bc/cycle;
+    out.push(['Fire rate', `<b>${nice(rof)}</b> /s`]);
+    out.push(['DPS (firing)', `<b>${nice(dmg*fc*rof,0)}</b>${fc>1?` <span class="meta">(${nice(dmg)} × ${fc})</span>`:''}`]);
+    if (mag && rt!=null && !rtype) out.push(['DPS incl. reload', `<b>${nice(dmg*fc*mag/(mag/rof + rt/60),0)}</b> <span class="meta">(mag ${nice(mag)}, reload ${secs(rt)})</span>`]);
+    if (mag) out.push(['Damage per magazine', `<b>${nice(dmg*fc*mag,0)}</b>`]);
+  }
+  if (rt!=null && rtype) out.push([rtype===2||rtype===1 ? 'Credits to call' : 'Reload', `<b>${nice(rt,0)}</b> pt`]);
+  return out;
+}
+function keyNumbers(){
+  const parts = derivedNumbers();
+  const dmg=num('AmmoDamage'), ex=num('AmmoExplosion'), mag=num('AmmoCount'), rt=num('ReloadTime'), rtype=num('ReloadType');
+  if (dmg!=null) parts.unshift(['Damage', `<b>${shortF(dmg)}</b>`]);
+  if (ex) parts.push(['Blast radius', `<b>${shortF(ex)}</b> m`]);
+  if (mag!=null) parts.push(['Magazine', `<b>${mag}</b>`]);
+  if (rt!=null && !rtype) parts.push(['Reload', `<b>${(rt/60).toFixed(2)}</b> s`]);
+  return parts.map(([k,v])=>`<span class="k">${k}</span><span>${v}</span>`).join('');
+}
+
+// summon / strike / sentry overview with the important inputs pulled up
+function buildSpecialCard(){
+  const cls = strVar('AmmoClass'), sc = strVar('xgs_scene_object_class');
+  const CP = 'Ammo_CustomParameter', cp = varByName(CP);
+  if (!cp || cp.t!=='ptr' || !cp.v.length) return null;
+  const objs = (DOC.refs && DOC.refs.objects) || {}, wpns = (DOC.refs && DOC.refs.weapons) || {};
+  const strAt = (...p) => { const n = at(cp, ...p); return n && n.t==='string' ? n.v : null; };
+  const numAt = (...p) => { const n = at(cp, ...p); return n ? valAt(n, STAR) : null; };
+  const dmgAt = () => num('AmmoDamage');
+  const fr = (lab) => ({label: lab, unit: 'frames'});
+  // ---- vehicle drop
+  if (cls==='SmokeCandleBullet01' && numAt(3)===1){
+    const c = card('Summon · vehicle drop'); const kv = kvBox(c);
+    const vpath = strAt(4,2);
+    const o = vpath && objs[vpath];
+    kvRow(kv, 'Vehicle', vpath ? openLink(objFile(vpath), vpath.replace(/^.*\//,'')) : '—', o && o.cls ? ` <span class="meta">${esc(o.cls)}</span>` : '');
+    kvRow(kv, 'Base HP', o && o.hp!=null ? `<b>${nice(o.hp,1)}</b> <span class="meta">(vehicle object's durability${o.src==='mods'?', modded':''})</span>` : '<span class="meta">unknown</span>');
+    kvRow(kv, '<span title="Ammo_CustomParameter[4][3][0][0]">HP ×</span>', nodeInput(CP,[4,3,0,0]), ' = ', calc(() => { const ob = objs[strAt(4,2)]; const m = numAt(4,3,0,0); return ob && ob.hp!=null && m!=null ? `${nice(ob.hp*m,0)} HP` : '—'; }), ' <span class="meta">(shown in the text as Durability)</span>');
+    kvRow(kv, '<span title="Ammo_CustomParameter[4][3][0][1] — scales the vehicle\'s weapons (EDF 4.1 RE; not yet verified in 5)">Damage ×</span>', nodeInput(CP,[4,3,0,1]), ' <span class="meta">vehicle weapon power</span>');
+    const setup = at(cp,4,3);
+    if (setup) setup.v.forEach((s,i) => {
+      if (i>0 && s.t==='ptr' && s.v.length===2 && s.v.every(isNum) && Number(s.v[0].v) >= 100)
+        kvRow(kv, `<span title="Ammo_CustomParameter[4][3][${i}]">Fuel</span>`, nodeInput(CP,[4,3,i,0]), ' use ', nodeInput(CP,[4,3,i,1]));
+    });
+    kvRow(kv, 'Call delay', nodeInput(CP,[2], fr('Call delay')));
+    const rt = varByName('ReloadTime');
+    kvRow(kv, 'Credits', isTupNode(rt) ? nodeInput('ReloadTime',[0]) : nodeInput('ReloadTime',[]), calc(() => isTupNode(varByName('ReloadTime')) ? ` <span class="meta">pt at ★5 · ${nice(num('ReloadTime'),0)} at ★${STAR}</span>` : ' <span class="meta">pt</span>'));
+    const wl = Object.values(wpns).filter(w => w && setup && preview(setup).includes(w.path));
+    if (wl.length){
+      const box = document.createElement('div'); box.className='wl';
+      for (const w of wl){
+        const d = document.createElement('div');
+        d.appendChild(openLink(wpnFile(w.path), w.name || w.path.replace(/^.*\//,'')));
+        d.insertAdjacentHTML('beforeend', ` <span class="meta">${esc(w.cls||'')}${w.damage!=null?` · dmg ${nice(w.damage)}`:''}${w.count!=null?` · ammo ${nice(w.count,0)}`:''}${w.src==='mods'?' · modded':''}</span>`);
+        box.appendChild(d);
+      }
+      kvRow(kv, 'Weapons', box);
+    }
+    return c;
+  }
+  // ---- barrage-style call-ins
+  let blk = null, title = '', aircraft = null;
+  if ((cls==='SmokeCandleBullet01' && numAt(3)===0) || cls==='SmokeCandleBullet02' || sc==='Weapon_LaserMarkerCallFire'){ blk = [4]; title = sc==='Weapon_LaserMarkerCallFire' ? 'Strike · laser-guided call-in' : cls==='SmokeCandleBullet02' ? 'Strike · gunship' : 'Strike · artillery'; }
+  if (sc==='Weapon_RadioContact' && at(cp,2,10)){ blk = [2,10]; title = 'Strike · air raid'; aircraft = [2]; }
+  if (blk){
+    const c = card(title); const kv = kvBox(c);
+    if (aircraft){
+      const ap = strAt(...aircraft,0);
+      kvRow(kv, 'Aircraft', ap ? openLink(objFile(ap), ap.replace(/^.*\//,'')) : '—', ' × ', nodeInput(CP,[...aircraft,1]));
+    }
+    kvRow(kv, 'Damage per shell', calc(() => `<b>${nice(dmgAt())}</b> <span class="meta">AmmoDamage at ★${STAR}</span>`));
+    kvRow(kv, 'Shells', nodeInput(CP,[...blk,2]), ' every ', nodeInput(CP,[...blk,3], fr('interval')), ' frames');
+    kvRow(kv, 'Total damage', calc(() => { const n = numAt(...blk,2)||0, a = aircraft ? (numAt(...aircraft,1)||1) : 1; return `<b>${nice(n*a*dmgAt(),0)}</b> <span class="meta">(${n}${a>1?' × '+a+' aircraft':''} shells, if all hit)</span>`; }));
+    kvRow(kv, 'Shell blast radius', nodeInput(CP,[...blk,9]), ' m');
+    kvRow(kv, 'Target spread', nodeInput('AmmoExplosion',[]), ' m <span class="meta">(AmmoExplosion · text: Attack Radius / Hit Error)</span>');
+    kvRow(kv, 'Shell class', `<span class="meta">${esc(strAt(...blk,4)||'')}</span> speed `, nodeInput(CP,[...blk,5]), calc(() => { const d = numAt(...blk,1,0), s = numAt(...blk,5); return d && s ? ` <span class="meta">flight ≈ ${nice(d/s/60)} s</span>` : ''; }));
+    if (!aircraft && at(cp,2) && isNum(at(cp,2)) && cls) kvRow(kv, 'Call delay', nodeInput(CP,[2], fr('Call delay')), calc(() => ` <span class="meta">${secs(numAt(2))} + 0.5 s</span>`));
+    kvRow(kv, 'First-shell delay', nodeInput(CP,[...blk,15], fr('delay')), ' frames');
+    kvRow(kv, 'Credits / reload', calc(() => { const rty = num('ReloadType'); return `<b>${nice(num('ReloadTime'),rty?0:2)}</b> ${rty ? 'pt' : 'frames'} <span class="meta">at ★${STAR}</span>`; }));
+    return c;
+  }
+  // ---- sentry guns
+  if (cls==='SentryGunBullet01'){
+    const c = card('Deployable turret'); const kv = kvBox(c);
+    kvRow(kv, 'Shots before despawn', nodeInput(CP,[10]));
+    kvRow(kv, 'Gap between shots', nodeInput(CP,[11], fr('gap')), calc(() => { const g = numAt(11); return g!=null ? ` <span class="meta">frames → ${nice(60/(g+2))} shots/s</span>` : ''; }));
+    kvRow(kv, 'Range', nodeInput(CP,[4]), ' m');
+    kvRow(kv, 'Startup delay', nodeInput(CP,[6], fr('startup')), ' frames');
+    kvRow(kv, 'Turrets per deploy', calc(() => `<b>${nice(num('AmmoCount'),0)}</b> <span class="meta">(AmmoCount)</span>`));
+    return c;
+  }
+  return null;
+}
+
+// ------------------------------------------------------------------ support equipment (Weapon_Accessory)
+// custom_parameter = [[[id, value], ...]]; ids are described in labels.json "accessory"
+const ACC_ROOT = 'custom_parameter';
+function accCat(){ return LABELS.accessory || {}; }
+function accDef(id){ const d = accCat()[String(id)]; return d && typeof d==='object' ? d : null; }
+function accClass(){ const t = DOC.table; return t && t.cat!=null ? classOfCat(t.cat) : null; }
+function accFits(def, cls){ return !cls || def.class==='Shared' || def.class==='Modded' || def.class.split('/').includes(cls); }
+function accList(create){
+  let root = varByName(ACC_ROOT);
+  if (!root || root.t!=='ptr') return null;
+  if (!root.v.length || root.v[0].t!=='ptr'){ if (!create) return null; root.v.splice(0, root.v.length, {t:'ptr', v:[]}); }
+  return root.v[0];
+}
+function accValueNode(def){
+  if (!def) return {t:'float', v:f32(1)};
+  if (def.type==='vec3') return {t:'ptr', v:(def.default||[1,1,1]).map(x=>({t:'float', v:f32(x)}))};
+  if (def.type==='int') return {t:'int', v:Math.trunc(def.default ?? 1)};
+  return {t:'float', v:f32(def.default ?? 1)};
+}
+const pctS = x => `${Math.round(x*1000)/10}%`;
+// what the value means, for the editor
+function accMeaning(def, n){
+  if (!n) return '';
+  if (n.t==='ptr') return n.v.map(k=>'×'+shortF(Number(k.v))).join(' / ');
+  if (!def) return `<span class="meta">unknown effect: the game keeps it but nothing reads it (unless a patch does)</span>`;
+  const x = Number(n.v);
+  switch (def.fmt){
+    case 'mul': { const p = Math.round((x-1)*1000)/10; return `×${shortF(x)} <span class="meta">(${p>=0?'+':''}${p}%)</span>`; }
+    case 'pct': return `${pctS(x)} of normal` + (x<1 ? ` <span class="meta">(${pctS(1-x)} less)</span>` : x>1 ? ` <span class="meta">(${pctS(x-1)} more)</span>` : '');
+    case 'removed': return `removes <b>${pctS(x)}</b> of the weight slowdown <span class="meta">(${pctS(1-x)} of it left; the menu shows ${pctS(1-x)})</span>`;
+    case 'flag': return x ? 'Yes' : '<span class="meta">No (0 = off)</span>';
+    case 'count': return String(x);
+    case 'rad': return `${nice(x*180/Math.PI,1)}° each side <span class="meta">(+${nice(x*360/Math.PI,0)}° total)</span>`;
+    case 'regen': return `<b>${nice(x*100,2)}%</b> of max HP per second` + (x>0 ? ` <span class="meta">(empty → full in ${nice(1/x,0)} s)</span>` : '');
+  }
+  return shortF(x);
+}
+// menu stat line, in the style of the vanilla text
+function accTextLine(def, n){
+  if (!def || !def.text || !n || n.t==='ptr') return null;
+  const x = Number(n.v), r = v => Math.round(v*1000)/10;
+  const v = {plus: () => `${x>=1?'+':''}${r(x-1)}%`, minus: () => `${r(1-x)}%`, pct: () => `${r(x)}%`, pct2: () => `${r(x*2)}%`,
+    yes: () => x ? 'Yes' : 'No', no: () => x ? 'No' : 'Yes', count: () => String(Math.trunc(x)),
+    deg: () => `+${Math.round(x*360/Math.PI)} Degrees`, regen: () => `${r(x)}% HP per sec`}[def.tfmt];
+  return v ? [def.text, v()] : null;
+}
+function accSelect(cur){
+  const cat = accCat(), cls = accClass();
+  const ids = Object.keys(cat).filter(k=>/^\d+$/.test(k)).sort((a,b)=>a-b);
+  const grp = (title, list) => list.length ? `<optgroup label="${esc(title)}">${list.map(k =>
+    `<option value="${k}"${+k===cur?' selected':''}>${esc(cat[k].label)}  · ${k}</option>`).join('')}</optgroup>` : '';
+  const mine = ids.filter(k=>accFits(cat[k], cls) && cat[k].class!=='Modded');
+  const modded = ids.filter(k=>cat[k].class==='Modded');
+  const other = ids.filter(k=>!mine.includes(k) && !modded.includes(k));
+  const s = document.createElement('select'); s.className='accsel';
+  s.innerHTML = (cat[String(cur)] ? '' : `<option value="${cur}" selected>Unknown effect · ${cur}</option>`) +
+    grp(cls ? `${cls} effects` : 'Effects', mine) + grp('Modded effects (need a patch)', modded) +
+    grp('Other classes (probably do nothing here)', other) + `<option value="custom">Other id…</option>`;
+  return s;
+}
+// ------------------------------------------------------------------ weapon class card (custom_parameter of weapons)
+// Layouts per xgs_scene_object_class come from labels.json "wclass". Shown when the class has a layout or the list
+// goes past the shared [0]-[3]. Scalers are the game's "scale stats by a factor" blocks (EDF5.exe 397580).
+function wcSchema(){
+  const W = LABELS.wclass || {}, sc = strVar('xgs_scene_object_class'), s = W[sc];
+  return s && (!s.game || s.game===GAME) ? Object.assign({name: sc}, s) : null;
+}
+function buildWeaponClassCard(){
+  if (!features.classCards) return null;   // layouts were read from EDF5.exe
+  const cp = varByName('custom_parameter');
+  if (cp && cp.t==='ptr' && strVar('xgs_scene_object_class')==='Weapon_BasicShoot' && cp.v.length>4 && cp.v[4] && cp.v[4].t!=='ptr'){
+    // EDF5.exe 399040: BasicShoot reads [4] as a nested list when the list is longer than 4 -> a number there crashes on mission load
+    const w = card('Weapon class <span class="meta">custom_parameter · Weapon_BasicShoot</span>', 'wide wc');
+    w.insertAdjacentHTML('beforeend', `<div class="warn" style="color:#e88;margin-bottom:6px"><b>This will crash the game when a mission loads.</b> Weapon_BasicShoot only accepts [0]-[3], optionally followed by a list at [4]. Positions [4]-[${cp.v.length-1}] are left over from another class (usually after switching from Weapon_ChargeShoot or Weapon_PreChargeShoot). Saving is blocked until they are removed.</div>`);
+    const b = document.createElement('button'); b.className = 'btn small'; b.textContent = 'Trim to [0]-[3]';
+    b.onclick = () => { cp.v.splice(4); DIRTY++; updateSave(); renderDoc(); onEdit(); };
+    w.appendChild(b); return w;
+  }
+  if (!cp || cp.t!=='ptr' || !cp.v.length || cp.v.some(k=>k && k.t==='ptr')) return null;
+  const S = wcSchema();
+  if (!S && cp.v.length <= 4) return null;
+  const W = LABELS.wclass || {}, common = (W._common && W._common.items) || [], BITS = W._bits || {};
+  const items = (S && S.items) || {};
+  const labOf = i => items[String(i)] || common[i] || {label: `[${i}] (?)`, help: 'Not mapped yet for this class.'};
+  const c = card(`Weapon class <span class="meta">custom_parameter · ${esc(strVar('xgs_scene_object_class'))}</span>`, 'wide wc');
+  if (S && S.help) c.insertAdjacentHTML('beforeend', `<div class="meta" style="margin-bottom:6px">${esc(S.help)}</div>`);
+  const changed = () => { DIRTY++; updateSave(); renderDoc(); onEdit(); };
+  const num = i => cp.v[i] && isNum(cp.v[i]) ? Number(cp.v[i].v) : null;
+  const inScaler = new Set();
+  for (const sc of (S && S.scalers) || []){
+    const have = [sc.exp, sc.base, sc.mask, sc.floor].filter(x=>x!=null).every(i => i < cp.v.length && isNum(cp.v[i]));
+    if (have) for (const k of ['exp','base','mask','floor']) if (sc[k]!=null) inScaler.add(sc[k]);
+  }
+  // plain rows: every position not shown inside a scaler block
+  const kv = kvBox(c);
+  cp.v.forEach((n, i) => {
+    if (inScaler.has(i)) return;
+    const l = labOf(i);
+    const k = `<span${l.help?` title="${esc(l.help)}"`:''}>${esc(l.label)} <span class="meta">[${i}]</span></span>`;
+    kvRow(kv, k, editor(childHolder(cp, i), l, 1));
+  });
+  // scaler blocks
+  for (const sc of (S && S.scalers) || []){
+    const box = document.createElement('div'); box.className = 'scal';
+    const have = [sc.exp, sc.base, sc.mask, sc.floor].filter(x=>x!=null).every(i => i < cp.v.length && isNum(cp.v[i]));
+    if (!have){
+      if (!sc.optional) continue;
+      box.classList.add('off');
+      box.innerHTML = `<h4>${esc(sc.title)} <span class="meta">not in this weapon</span></h4><div class="meta">${esc(sc.help||'')}</div>`;
+      const add = document.createElement('button'); add.className = 'btn small'; add.textContent = '+ Add (off)';
+      add.title = 'Append the positions this block needs, with the effect switched off (mask 0). Tick stats afterwards to use it.';
+      add.onclick = () => {
+        const need = Math.max(sc.exp, sc.mask, sc.floor ?? 0);
+        while (cp.v.length <= need) cp.v.push({t:'float', v:0});
+        cp.v[sc.exp] = {t:'float', v:2}; cp.v[sc.mask] = {t:'int', v:0}; if (sc.floor!=null) cp.v[sc.floor] = {t:'float', v:0};
+        changed();
+      };
+      box.appendChild(add); c.appendChild(box); continue;
+    }
+    const mask = () => Number(cp.v[sc.mask].v)|0;
+    const setMask = m => { cp.v[sc.mask] = {t:'int', v:m>>>0}; changed(); };
+    const h = document.createElement('h4');
+    h.innerHTML = `<span title="${esc(sc.help||'')}">${esc(sc.title)}</span>`;
+    const on = document.createElement('label'); on.className = 'tog';
+    on.innerHTML = `<input type="checkbox"${mask()?' checked':''}> On`;
+    on.firstChild.onchange = e => {
+      const key = 'wcmask.'+DOC.path+'.'+sc.mask;
+      if (e.target.checked){ const prev = Number(lsGet(key, '0'))|0; setMask(prev || 2); }   // back to what it was, else Damage
+      else { lsSet(key, String(mask())); setMask(0); }
+    };
+    h.appendChild(on);
+    h.insertAdjacentHTML('beforeend', `<span class="meta">mask [${sc.mask}] = ${mask()}</span>`);
+    box.appendChild(h);
+    if (sc.help) box.insertAdjacentHTML('beforeend', `<div class="meta">${esc(sc.help)}</div>`);
+    if (!mask()) box.classList.add('off');
+    const bits = document.createElement('div'); bits.className = 'bits';
+    for (const b of Object.keys(BITS).map(Number).sort((x,y)=>x-y)){
+      if (sc.skip && b===sc.skip) continue;
+      const [bl, bh] = BITS[String(b)];
+      const lb = document.createElement('label'); lb.className = 'tog'; lb.title = `${bh} (bit ${b})`;
+      lb.innerHTML = `<input type="checkbox"${mask()&b?' checked':''}> ${esc(bl)}`;
+      lb.firstChild.onchange = e => setMask(e.target.checked ? mask()|b : mask()&~b);
+      bits.appendChild(lb);
+    }
+    box.appendChild(bits);
+    const nums = document.createElement('div'); nums.className = 'nums';
+    const field = (i, name, help) => {
+      const sp = document.createElement('span');
+      sp.innerHTML = `<span class="ilab" title="${esc(help)}">${esc(name)} <span class="meta">[${i}]</span></span> `;
+      sp.appendChild(scalarEditor(childHolder(cp, i), null, true)); nums.appendChild(sp);
+    };
+    field(sc.exp, 'Curve', 'Exponent on the factor: 1 = straight line, 2 = drops faster at first, 0.5 = slower.');
+    if (sc.floor!=null) field(sc.floor, 'Floor', 'Lowest factor: 0 = can fade to nothing, 0.5 = never below 50% (before the curve), 1 = no fade.');
+    field(sc.base, 'Base (?)', 'The value the Kick (?) bit scales (x 60). Shared with the other block on Weapon_ChargeShoot.');
+    box.appendChild(nums);
+    const prev = document.createElement('div'); prev.className = 'prev';
+    prev.appendChild(calc(() => {
+      if (!mask()) return '<span class="meta">Off: these stats stay at full strength.</span>';
+      const e = num(sc.exp) ?? 1, fl = sc.floor!=null ? (num(sc.floor) ?? 0) : 0;
+      const f = r => Math.pow(fl + (1-fl)*r, e);
+      const pc = x => `<b>${Math.round(x*100)}%</b>`;
+      return sc.factor==='ammo'
+        ? `Ticked stats at full tank ${pc(f(1))} · ¾ ${pc(f(0.75))} · half ${pc(f(0.5))} · ¼ ${pc(f(0.25))} · nearly empty ${pc(f(0.05))}`
+        : `Ticked stats at full charge ${pc(f(1))} · ¾ ${pc(f(0.75))} · half ${pc(f(0.5))} · ¼ ${pc(f(0.25))} · under 10% nothing fires`;
+    }));
+    box.appendChild(prev);
+    c.appendChild(box);
+  }
+  return c;
+}
+
+function buildAccessoryCard(){
+  const c = card(`Support effects <span class="meta">${esc(ACC_ROOT)} · ${esc(accClass()||'')}</span>`, 'wide');
+  const root = varByName(ACC_ROOT);
+  if (!root || root.t!=='ptr'){ c.insertAdjacentHTML('beforeend', '<div class="meta">This file has no custom_parameter.</div>'); return c; }
+  const list = accList(false), pairs = list ? list.v : [];
+  const box = document.createElement('div'); box.className='acc'; c.appendChild(box);
+  const changed = () => { DIRTY++; updateSave(); renderDoc(); onEdit(); };
+  const patches = (DOC.patches||[]).map(x=>x.toLowerCase());
+  pairs.forEach((p, i) => {
+    const ok = p && p.t==='ptr' && p.v.length>=2 && p.v[0].t==='int';
+    const row = document.createElement('div'); row.className='accrow';
+    if (!ok){ row.innerHTML = `<span class="meta">[${i}] not an [id, value] pair: ${esc(preview(p))}</span>`; box.appendChild(row); return; }
+    const id = Number(p.v[0].v), def = accDef(id);
+    const sel = accSelect(id);
+    sel.onchange = () => {
+      let nid = sel.value;
+      if (nid==='custom'){ nid = prompt('Effect id (whole number):', String(id)); if (nid==null || !/^\d+$/.test(nid.trim())){ sel.value = String(id); return; } nid = nid.trim(); }
+      nid = +nid; if (nid===id) return;
+      p.v[0].v = nid;
+      const nd = accDef(nid);
+      if (!def || !nd || def.fmt!==nd.fmt || def.type!==nd.type) p.v[1] = accValueNode(nd);   // different meaning: start from that effect's default
+      changed();
+    };
+    const vh = childHolder(p, 1);
+    let ved;
+    if (def && def.fmt==='flag' && isNum(p.v[1])){
+      ved = document.createElement('label'); ved.className='tog';
+      ved.innerHTML = `<input type="checkbox"${Number(p.v[1].v)?' checked':''}> on`;
+      ved.firstChild.onchange = e => { p.v[1] = {t:'int', v:e.target.checked?1:0}; markDirty(ved); onEdit(); };
+    } else ved = isNum(p.v[1]) ? scalarEditor(vh, null, true) : editor(vh, {items:['x','y','z']}, 1);
+    const mean = calc(() => accMeaning(accDef(Number(p.v[0].v)), p.v[1]));
+    const del = document.createElement('button'); del.className='btn small'; del.textContent='✕'; del.title='Remove this effect';
+    del.onclick = () => { pairs.splice(i, 1); changed(); };
+    const info = document.createElement('span'); info.className='accinfo';
+    if (def && def.help) info.title = def.help + (def.class ? `\nClass: ${def.class}` : '');
+    info.append(mean);
+    if (def && def.patch){
+      const has = patches.includes(def.patch.toLowerCase());
+      info.insertAdjacentHTML('beforeend', ` <span class="pill ${has?'van':'mod'}" title="Mods\\Patches\\${esc(def.patch)}">${has?'patch installed':'needs patch '+esc(def.patch)}</span>`);
+    }
+    if (def && !accFits(def, accClass())) info.insertAdjacentHTML('beforeend', ` <span class="pill mod" title="Read by ${esc(def.class)} code">${esc(def.class)} effect</span>`);
+    row.append(sel, ved, info, del);
+    box.appendChild(row);
+  });
+  if (!pairs.length) box.insertAdjacentHTML('beforeend', '<div class="meta">No effects (an "Empty" slot item).</div>');
+  const bar = document.createElement('div'); bar.className='accbar';
+  const add = document.createElement('button'); add.className='btn'; add.textContent='+ Add effect';
+  add.onclick = () => {
+    const cat = accCat(), cls = accClass(), have = new Set(pairs.map(p=>p && p.v && p.v[0] && Number(p.v[0].v)));
+    const pick = Object.keys(cat).filter(k=>/^\d+$/.test(k) && !have.has(+k) && accFits(cat[k], cls) && cat[k].class!=='Modded')[0] || '1000';
+    const l = accList(true); l.v.push({t:'ptr', v:[{t:'int', v:+pick}, accValueNode(accDef(pick))]});
+    changed();
+  };
+  bar.appendChild(add);
+  // menu stat lines generated from the effects
+  if (DOC.text && !DOC.text.error){
+    const gen = document.createElement('div'); gen.className='accgen';
+    // Wing Diver core lines that follow from EnergyChargeRequire[0] (★5 value) and the effects (EDF5.exe 2F8450)
+    const CORE_LINES = [['Charge', 0.06, 208, ' per sec'], ['Flight Consumption', 0.15, 205, ' per sec'], ['Boost Consumption', 0.03, 201, '']];
+    const coreV = () => {
+      const e = varByName('EnergyChargeRequire'); if (!e || e.t!=='ptr' || !e.v.length) return null;
+      const a = e.v[0], n = a.t==='ptr' ? a.v[0] : a;
+      return n && isNum(n) && Number(n.v) > 0 ? Number(n.v) : null;
+    };
+    const effVal = id => { const q = pairs.find(p => p && p.t==='ptr' && p.v.length>=2 && Number(p.v[0].v)===id && isNum(p.v[1])); return q ? Number(q.v[1].v) : 1; };
+    const curFull = () => (DOC.text.stats||[]).filter(s=>Array.isArray(s) && typeof s[0]==='string');
+    const lines = () => {
+      const L = pairs.map(p => p && p.t==='ptr' && p.v.length>=2 ? accTextLine(accDef(Number(p.v[0].v)), p.v[1]) : null).filter(Boolean);
+      const V = accClass()==='Wing Diver' ? coreV() : null;
+      if (V){
+        const have = new Set(curFull().map(s=>s[0]));
+        for (const [lab, k, id, unit] of CORE_LINES) if (have.has(lab)) L.push([lab, (V*k*effVal(id)).toFixed(1) + unit]);
+      }
+      return L;
+    };
+    // every label these lines can produce: an old line with one of these labels is replaced or dropped, others stay
+    const owned = () => [...new Set(Object.values(accCat()).filter(d=>d && d.text).map(d=>d.text).concat(coreV() ? CORE_LINES.map(c=>c[0]) : []))];
+    const merged = L => {
+      const want = new Map(L), own = new Set(owned().concat(L.map(x=>x[0]))), out = [], seen = new Set();
+      for (const st of curFull()){
+        const lab = st[0];
+        if (want.has(lab)){ if (!seen.has(lab)){ out.push([lab, want.get(lab)]); seen.add(lab); } }
+        else if (!own.has(lab)) out.push(st);
+      }
+      for (const [l, v] of L) if (!seen.has(l)) out.push([l, v]);
+      return out;
+    };
+    const cur = () => curFull();
+    const btn = document.createElement('button'); btn.className='btn'; btn.textContent='Use as menu stat lines';
+    btn.title = 'Update the item\'s stat lines in the English menu text from these effects (written when you Save). Lines that do not come from an effect (a core\'s Maximum Energy, Emergency Charge…) are kept. Effects without a "text" entry in labels.json are left out.';
+    btn.onclick = () => {
+      const L = lines();
+      if (!TXE) return;
+      const same = JSON.stringify(merged(L))===JSON.stringify(cur());
+      const was = TXE.stats != null;
+      TXE.stats = same ? null : L; TXE.owned = owned();
+      if (was !== (TXE.stats != null)){ DIRTY += TXE.stats != null ? 1 : -1; updateSave(); }
+      upd();
+      status(same ? 'Menu stat lines already match the effects.' : 'Menu stat lines will be updated on Save.', 'ok');
+    };
+    const view = document.createElement('div'); view.className='tl';
+    const upd = () => {
+      const L = lines(), C = cur(), M = merged(L);
+      const same = JSON.stringify(M)===JSON.stringify(C);
+      if (TXE && TXE.stats){ TXE.stats = L; TXE.owned = owned(); }   // already chosen: follow later effect edits
+      const made = new Set(L.map(x=>x[0]));
+      view.innerHTML = M.map(([a,b]) => `<span class="lab">${esc(a)}</span><span class="v">${esc(typeof b==='string' ? b : '')}</span><span class="meta">${made.has(a) ? '' : 'kept'}</span>`).join('') || '<span class="meta">no menu lines for these effects</span>';
+      btn.textContent = TXE && TXE.stats ? '✓ Will be written on Save' : same ? 'Menu text matches' : 'Use as menu stat lines';
+      btn.disabled = same && !(TXE && TXE.stats);
+      return '';
+    };
+    gen.innerHTML = '<div class="meta" style="margin:8px 0 4px">English menu stat lines after an update ("kept" = left as it is):</div>';
+    gen.append(view, btn);
+    HERO_CALCS.push([document.createElement('span'), upd]);
+    c.appendChild(bar); c.appendChild(gen); upd();
+  } else c.appendChild(bar);
+  return c;
+}
+
+// weapon text card: lines as the menu shows them, with sync status
+function fmtArg(label, fmt, t, isInt, star){
+  let v = starVal(t, star, isInt);
+  if (/ROF/.test(label) && /\/sec/.test(fmt)){ v = v>0 ? 60/v : 0; isInt = false; }
+  if (isInt) return String(v);
+  const a = Math.abs(v);
+  return a>=100 ? v.toFixed(1) : a>=10 ? v.toFixed(1) : a>=1 ? v.toFixed(2).replace(/0$/,'') : v.toFixed(3);
+}
+function renderTextCard(){
+  const body = $('#textBody'); if (!body) return;
+  const T = DOC.text;
+  if (!T){ body.innerHTML = '<div class="meta">This weapon has no row in the weapon table, so there is no menu text.</div>'; $('#textMeta').textContent=''; return; }
+  if (T.error){ body.innerHTML = `<div class="meta" style="color:var(--bad)">${esc(T.error)}</div>`; return; }
+  const byEntry = new Map();
+  for (const it of T.items) { if (!byEntry.has(it.entry)) byEntry.set(it.entry, []); byEntry.get(it.entry).push(it); }
+  const sync = $('#syncTog') ? $('#syncTog').checked : true;
+  if (TXE && !TXE.lines) TXE.lines = {};
+  const editing = !!(TXE && TXE.editLines);
+  LINEPV = {};
+  const lines = T.stats.map((st, ei) => {
+    if (!Array.isArray(st) || typeof st[0]!=='string') return '';
+    const label = st[0], fmt = typeof st[1]==='string' ? st[1] : '';
+    const its = byEntry.get(ei) || [];
+    const ints = (T.ints && T.ints[ei]) || [];
+    const textIt = its.find(x=>x.kind==='text');
+    const render = (args, f = fmt) => f.replace(/\$(\d)/g, (m, k) => { const a = args[+k]; return Array.isArray(a) && a.length===6 ? fmtArg(label, f, a, !!ints[+k], STAR) : m; });
+    let now, old;
+    if (textIt){ now = textIt.new; old = textIt.old; }
+    else {
+      const args = st.slice(2);
+      now = render(args.map((a,ai) => { const it = its.find(x=>x.arg===ai); return it ? it.new : a; }));
+      old = render(args);
+    }
+    const changed = its.some(x=>x.changed), manual = its.filter(x=>x.manual);
+    let s;
+    if (changed) s = `<span class="s chg" title="${esc(its.filter(x=>x.changed).map(x=>'from '+(x.source||'?')).join('\n'))}">${sync?'↻ updates on save':'↻ out of date'}</span>`;
+    else if (manual.length) s = `<span class="s man" title="${esc(manual.map(x=>x.manual).join('\n'))}">✎ manual</span>`;
+    else if (its.length) s = `<span class="s ok" title="${esc(its.map(x=>'from '+(x.source||'?')).join('\n'))}">✓ in sync</span>`;
+    else s = '<span class="s man" title="Fixed text, not tied to a number in the weapon">·</span>';
+    const oldLine = changed ? `<div class="old">was: ${esc(old)}</div>` : '';
+    if (editing){
+      // label + the text around the numbers ($0, $1 = the numbers, kept tied to the weapon)
+      const e = TXE.lines[ei] || {}, L = e.label ?? label, F = e.fmt ?? fmt, nargs = st.length - 2;
+      LINEPV[ei] = f => textIt || typeof st[1]!=='string' ? now : render(st.slice(2).map((a,ai) => { const it = its.find(x=>x.arg===ai); return it ? it.new : a; }), f);
+      const fx = typeof st[1]!=='string' ? ' disabled' : '';
+      return `<span class="lab${e.del?' del':''}"><input class="tle" data-i="${ei}" data-k="label" value="${esc(L)}" spellcheck="false"></span>` +
+        `<span class="v${e.del?' del':''}"><input class="tle" data-i="${ei}" data-k="fmt" data-n="${nargs}" value="${esc(F)}" spellcheck="false"${fx} title="$0, $1 … are the numbers (${nargs ? nargs+' here, $0'+(nargs>1?'-$'+(nargs-1):'') : 'none on this line'}). Everything else is plain text."><div class="pv">${esc(e.del ? '(line removed)' : LINEPV[ei](F))}</div></span>` +
+        `<span><button class="btn small tld" data-i="${ei}" title="Remove this line from the menu">${e.del?'undo':'del'}</button></span>`;
+    }
+    return `<span class="lab">${esc(label)}</span><span class="v">${esc(now)}</span>${s}${oldLine}`;
+  }).join('');
+  const n = T.changes;
+  $('#textMeta').innerHTML = `row #${T.row} · at ★${STAR}` + (n ? ` · <span style="color:var(--accent)">${n} value${n>1?'s':''} out of date</span>` : ' · all numbers match the weapon') + (T.has_vanilla ? '' : ' · no vanilla copy to check sources against');
+  body.innerHTML = (TXE ? `<div style="margin-bottom:6px"><label class="tog" title="Edit the stat lines' labels and text (English). Numbers stay tied to the weapon."><input type="checkbox" id="tlEdit"${editing?' checked':''}> Edit lines</label>` +
+      (editing ? ` <span class="meta">English only · <code>$0</code>, <code>$1</code> are the numbers. Renaming a line to one the editor knows (e.g. <i>Reload Time</i>) makes its number follow the weapon on the next weapon save.</span>` : '') + `</div>` : '') +
+    `<div class="tl${editing?' edit':''}">${lines}</div>` +
+    (n && !DIRTY ? `<div style="margin-top:8px"><button class="btn" id="writeText" title="Rewrite the text numbers from the saved weapon file now">Update weapon text now</button> <span class="meta">The saved weapon and its text disagree (e.g. edited earlier or with another tool).</span></div>` : '');
+  const te = $('#tlEdit');
+  if (te) te.onchange = () => { TXE.editLines = te.checked; renderTextCard(); };
+  if (editing){
+    body.querySelectorAll('input.tle').forEach(inp => inp.oninput = () => {
+      const i = +inp.dataset.i, k = inp.dataset.k;
+      setLine(i, k, inp.value);
+      if (k === 'fmt'){
+        const bad = [...inp.value.matchAll(/\$(\d)/g)].some(m => +m[1] >= +inp.dataset.n);
+        inp.classList.toggle('bad', bad);
+        inp.parentNode.querySelector('.pv').textContent = bad ? 'Only $0' + (+inp.dataset.n > 1 ? '-$' + (inp.dataset.n-1) : '') + ' exist on this line' : LINEPV[i](inp.value);
+      }
+    });
+    body.querySelectorAll('button.tld').forEach(b => b.onclick = () => { const i = +b.dataset.i; setLine(i, 'del', !(TXE.lines[i] && TXE.lines[i].del)); renderTextCard(); });
+  }
+  const wb = $('#writeText');
+  if (wb) wb.onclick = async () => {
+    try{ const r = await api('/api/textsync', {path: DOC.path}); await openFile(DOC.path, true); status('Weapon text updated: '+describeText(r.text), 'ok'); }
+    catch(e){ status('Text update failed: '+e.message, 'err'); }
+  };
+}
+// editable menu name + description (English row), kept apart from the stat lines so typing is never interrupted
+let TXE = null;  // {row, base:{name,desc}, name, desc, lines:{index:{label,fmt,del}}, editLines}
+let LINEPV = {};  // stat line index -> preview(format) while editing lines
+function linesDirty(){
+  if (!TXE || !TXE.lines || !DOC.text) return 0;
+  return Object.keys(TXE.lines).filter(i => lineChange(+i)).length;
+}
+function lineChange(i){
+  const e = TXE.lines[i], st = DOC.text.stats[i]; if (!e || !st) return null;
+  const out = {i};
+  if (e.label != null && e.label !== st[0]) out.label = e.label;
+  if (e.fmt != null && typeof st[1]==='string' && e.fmt !== st[1]) out.fmt = e.fmt;
+  if (e.del) out.del = true;
+  return Object.keys(out).length > 1 ? out : null;
+}
+function setLine(i, k, v){
+  const before = linesDirty();
+  (TXE.lines[i] = TXE.lines[i] || {})[k] = v;
+  DIRTY += linesDirty() - before; updateSave();
+}
+function buildTextEdit(ed){
+  const T = DOC.text; if (!T || T.error) return;
+  if (!TXE || TXE.row !== T.row) TXE = {row: T.row, base: {name: T.name||'', desc: T.desc||''}, name: T.name||'', desc: T.desc||''};
+  const cl = T.clone ? ` · clone of ${esc(T.clone.source)}${T.clone.vehicle_from ? ', vehicle from '+esc(T.clone.vehicle_from) : ''}` : '';
+  ed.innerHTML = `<span class="k">Menu name</span><span><input id="txName" spellcheck="false"></span>
+    <span class="k">Description</span><span><textarea id="txDesc" spellcheck="true"></textarea></span>
+    <span class="meta">English text (WEAPONTEXT.EN row #${T.row}${cl}). Saved with the weapon; tags like <code>&lt;font color=%dq%#80ff80%dq%&gt;</code> are kept as typed.</span>`;
+  const inp = ed.querySelector('#txName'), ta = ed.querySelector('#txDesc');
+  inp.value = TXE.name; ta.value = TXE.desc;
+  const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.min(340, Math.max(72, ta.scrollHeight + 4)) + 'px'; };
+  const upd = (el, k) => {
+    TXE[k] = el.value.replace(/\r\n/g, '\n');
+    const d = TXE[k] !== TXE.base[k];
+    if (d !== el.classList.contains('dirty')){ el.classList.toggle('dirty', d); DIRTY += d ? 1 : -1; updateSave(); }
+  };
+  for (const [el, k] of [[inp,'name'], [ta,'desc']]) if (TXE[k] !== TXE.base[k]) el.classList.add('dirty');
+  inp.oninput = () => upd(inp, 'name');
+  ta.oninput = () => { upd(ta, 'desc'); fit(); };
+  fit();
+}
+function textDirtyCount(){ return TXE ? ['name','desc'].filter(k => TXE[k] !== TXE.base[k]).length + (TXE.stats ? 1 : 0) + linesDirty() : 0; }
+function describeText(rep){
+  if (!rep || !rep.length) return 'no changes';
+  return rep.map(r => r.error ? `${r.lang}: ${r.error}` : `${r.lang} ${r.values} value${r.values>1?'s':''}${r.created?' (copied into Mods)':''}`).join(', ');
+}
+
+// ---- monster tint: [[part, 'diffuse', [r,g,b,a]], [part, 'fall_off_offset', [x]], ...] multiplies the texture
+function tintEntry(key){
+  const m = DOC.monster, v = m && m.tint_var ? varByName(m.tint_var) : null;
+  if (!v || v.t!=='ptr') return null;
+  const i = v.v.findIndex(e => e.t==='ptr' && e.v.length>2 && e.v[1].t==='string' && e.v[1].v===key && e.v[2].t==='ptr');
+  return i<0 ? null : {i, node: v.v[i].v[2]};
+}
+const c255 = x => Math.round(Math.min(1, Math.max(0, Number(x)))*255);
+const rgbCss = c => `rgb(${c255(c[0])},${c255(c[1])},${c255(c[2])})`;
+const hexOf = c => '#' + c.slice(0,3).map(x => c255(x).toString(16).padStart(2,'0')).join('');
+function swatch(fn, title){
+  const s = document.createElement('span'); s.title = title;
+  s.style.cssText = 'display:inline-block;width:34px;height:18px;border:1px solid var(--line);border-radius:3px;vertical-align:middle';
+  HERO_CALCS.push([document.createElement('span'), () => { const c = fn(); s.style.background = c ? rgbCss(c) : 'transparent'; return ''; }]);
+  return s;
+}
+function tintRows(kv, m){
+  if (!m.tint_var){
+    if (m.model) kvRow(kv, 'Color tint', '<span class="meta">this class has no tint setting (only ants, wasps and ant eggs read one)</span>');
+    return;
+  }
+  const t = tintEntry('diffuse');
+  const tint = () => { const e = tintEntry('diffuse'); return e ? e.node.v.slice(0,3).map(n => Number(n.v)) : [1,1,1]; };
+  const base = m.base_color;
+  if (!t){
+    const b = addVarButton(m.tint_var, 'Add tint', `Adds ${m.tint_var} = [[0, "diffuse", [1, 1, 1, 1]]] (white = no change) and saves the file to Mods, then you can pick a color.`);
+    kvRow(kv, 'Color tint', b, '<span class="meta">none (model\'s own colors)</span>');
+  } else {
+    const path = [t.i, 2];
+    const inputs = [0,1,2].map(k => nodeInput(m.tint_var, path.concat(k)));
+    const pick = document.createElement('input'); pick.type = 'color'; pick.value = hexOf(tint());
+    pick.title = 'Pick a tint (0-1 per channel; type values above 1 in the boxes to brighten)';
+    pick.style.cssText = 'width:40px;height:22px;padding:0;border:1px solid var(--line);background:none;cursor:pointer';
+    pick.oninput = () => {
+      const h = pick.value; const c = [1,3,5].map(o => parseInt(h.substr(o,2),16)/255);
+      inputs.forEach((box, k) => { const inp = box && box.querySelector('input'); if (inp){ inp.value = shortF(f32(Math.round(c[k]*1000)/1000)); inp.oninput(); } });
+    };
+    HERO_CALCS.push([document.createElement('span'), () => { if (document.activeElement!==pick) pick.value = hexOf(tint()); return ''; }]);
+    const lbl = t => { const s = document.createElement('span'); s.className='meta'; s.textContent = t; return s; };
+    kvRow(kv, 'Color tint', pick, lbl('R'), inputs[0], lbl('G'), inputs[1], lbl('B'), inputs[2]);
+  }
+  if (base){
+    const res = () => { const c = tint(); return base.map((b,k) => b*c[k]); };
+    kvRow(kv, 'Shade', swatch(tint, 'The tint by itself'), lbl2('tint'), '<span class="meta">×</span>',
+          swatch(() => base, `Average color of the model's texture (${m.base_texture||'?'})`), lbl2('texture'), '<span class="meta">=</span>',
+          swatch(res, 'Rough in-game shade before lighting: texture average × tint'), lbl2('result'));
+    kvRow(kv, '', '<span class="meta">Rough guide: the tint multiplies the texture, so a dark model stays dark. Lighting, gloss and the fall-off/rim setting change the in-game look.</span>');
+  }
+  const fo = tintEntry('fall_off_offset');
+  if (fo && fo.node.v.length) kvRow(kv, 'Fall-off offset (?)', nodeInput(m.tint_var, [fo.i, 2, 0]),
+      '<span class="meta" title="Vanilla: green ants 0.8, dark red ant 0.2. Probably a rim/edge highlight amount - untested.">rim/edge light amount? (green ants 0.8)</span>');
+}
+// a button that adds a missing optional field (server ADDABLE_VARS / tint) at its neutral default, saves, reloads
+function addVarButton(varName, text, title){
+  const b = document.createElement('button'); b.className = 'btn small'; b.textContent = text; b.title = title;
+  b.onclick = async () => {
+    const msgs = [];
+    if (DOC.in_vanilla) msgs.push(`${DOC.path.split('/').pop()} is one of the game's own files: saving it to Mods also changes this monster in missions. For a summon, Clone it first and edit the copy.`);
+    if (DIRTY) msgs.push('This saves the file and reloads it; your other unsaved edits here are lost.');
+    if (msgs.length && !confirm(msgs.join('\n\n') + '\n\nContinue?')) return;
+    try { await api('/api/addvar', {path: DOC.path, var: varName}); status(`Added ${varName}, saved to Mods`, 'ok'); await loadFiles(true); openFile(DOC.path, true); }
+    catch(e){ status('Adding the field failed: '+e.message, 'err'); }
+  };
+  return b;
+}
+function lbl2(t){ return `<span class="meta" style="margin-right:6px">${t}</span>`; }
+
+function buildObjectHero(hero){
+  const hp=num('game_object_durability'), la=num('game_object_level_adjust');
+  if (hp==null && la==null && !DOC.monster) return;
+  const m = DOC.monster;
+  const c = card(m ? 'Monster' : 'Object', m ? 'wide' : ''); const kv = kvBox(c);
+  if (m){
+    kvRow(kv, 'Name', m.name ? `<b>${esc(m.name)}</b>` : '<span class="meta">no name in labels.json “monsters” yet</span>');
+    if (m.note) kvRow(kv, '', `<span class="meta">${esc(m.note)}</span>`);
+    if (m.based_on){
+      const a = openLink(objFile(m.based_on.file+'.SGO'), m.based_on.file);
+      kvRow(kv, 'Based on', a, m.based_on.name ? `<span class="meta">${esc(m.based_on.name)}</span>` : null,
+            '<span class="meta">(same class, model and tint)</span>');
+    }
+    if (m.model) kvRow(kv, 'Model', `<code>${esc(m.model)}</code>`);
+    tintRows(kv, m);
+    if (m.size) kvRow(kv, 'Size', `${m.size[0]} × ${m.size[1]} × ${m.size[2]} m`, '<span class="meta">(model box: width × height × length)</span>');
+  }
+  kvRow(kv, 'Base HP', nodeInput('game_object_durability', []) || '—');
+  kvRow(kv, 'Level adjust', la!=null ? nodeInput('game_object_level_adjust', []) : addVarButton('game_object_level_adjust', 'Add',
+          'This file has no level adjust, so the game uses 1. Adds game_object_level_adjust = 1.0 (no change yet) and saves the file to Mods, then you can edit it.'),
+        la!=null ? null : '<span class="meta">not set (game uses 1)</span>',
+        '<span class="meta" title="Multiplies the summon/mission level; e.g. gold ants are 5">attack strength ×</span>');
+  if (m){
+    if (m.speed!=null) kvRow(kv, 'Move speed', nodeInput('insectbase_MoveSpeed', []) || shortF(m.speed));
+    if (m.ai_start!=null) kvRow(kv, 'AI start', `${m.ai_start}`, `<span class="meta">${m.ai_start ? 'aggressive (the “B” files)' : 'idle until something comes near'} (?)</span>`);
+    if (m.drop!=null) kvRow(kv, 'Item drop', nodeInput('game_object_drop_item', [2]) || shortF(m.drop), '<span class="meta" title="game_object_drop_item[2]. Not a 0-1 chance: frogs 1.69, silver spiders 2.4, black ants 0.29. 0 = never drops.">drop amount (?)</span>');
+    if (m.weapon){ const a = openLink(objFile(m.weapon), m.weapon.replace(/^.*\//,'')); kvRow(kv, 'Weapon', a); }
+    if (m.kill_counter) kvRow(kv, 'Kill counter', `<span class="meta">${esc(m.kill_counter)}</span>`);
+  }
+  kvRow(kv, 'Class', `<span class="meta">${esc(strVar('xgs_scene_object_class'))}</span>`);
+  const gp = 'app:/Object/' + DOC.path.split('/').pop().replace(/\.sgo$/i, '') + '.sgo';
+  kvRow(kv, 'Game path', `<code title="How weapons (e.g. a summon payload) refer to this file">${esc(gp)}</code>`);
+  hero.appendChild(c);
+}
+
+async function saveDoc(){
+  if (!DOC || !DIRTY) return;
+  status('Saving…');
+  const sync = !!($('#syncTog') && $('#syncTog').checked);
+  const tx = textDirtyCount(), lvd = LVE ? LVE.d : 0, wchg = DIRTY - tx - lvd > 0;
+  const body = {path: DOC.path, vars: wchg ? DOC.vars : null, sync_text: sync && wchg, weapon_changed: wchg};
+  if (tx) body.text_edit = {name: TXE.name !== TXE.base.name ? TXE.name : null, desc: TXE.desc !== TXE.base.desc ? TXE.desc : null, stats: TXE.stats || null, owned: TXE.stats ? (TXE.owned || null) : null,
+    lines: Object.keys(TXE.lines || {}).map(i => lineChange(+i)).filter(Boolean)};
+  if (LVE && LVE.lv !== LVE.lv0) body.table_lv = LVE.lv;
+  if (LVE && LVE.st !== LVE.st0) body.stats_lv = LVE.st;
+  try{
+    const r = await api('/api/save', body);
+    if (r.created || (tx && TXE.name !== TXE.base.name)) await loadFiles();
+    await openFile(r.path || DOC.path, true);
+    let msg = wchg ? `Saved Mods/${r.path || DOC.path} (${r.mode}). Backup: ${r.backup||'none (new file)'}` : 'Weapon file unchanged.';
+    if (body.table_lv != null) msg += ` · Level set to Lv ${body.table_lv} in the weapon table`;
+    if (tx) msg += r.text_edit ? ` · Menu text written to ${r.text_edit.file}` : ' · Menu text unchanged';
+    if (sync && wchg) msg += ' · Text: ' + (r.text_error ? 'FAILED ' + r.text_error : describeText(r.text));
+    status(msg, r.text_error ? 'err' : 'ok');
+  }catch(e){ status('Save failed: '+e.message, 'err'); alert('Save failed:\n'+e.message); }
+}
+
+// ------------------------------------------------------------------ clone dialog (EDF 5)
+$('#settingsBtn').onclick = () => {
+  const j = sessionInfo, m = $('#modal');
+  m.innerHTML = `<div class="mbox" style="overflow-wrap:anywhere">
+    <h2>${esc(j.title)} · Editor ${esc(j.version)}</h2>
+    <p>Current game folder<br><strong>${esc(j.gameFolder)}</strong></p>
+    <p>Edited files<br>${esc(j.mods)}</p>
+    <p>Backups<br>${esc(j.backups)}</p>
+    <p>Settings, custom labels and log<br>${esc(j.userFolder)}</p>
+    ${j.hasMods ? '' : '<p>The first save creates the Mods folder.</p>'}
+    ${j.winmm ? '' : '<p>No winmm.dll detected. Check your mod loader if changes do not appear in game.</p>'}
+    <label>Game folder for the next launch
+      <input id="newFolder" type="text" style="width:100%" value="${esc(j.gameFolder)}">
+    </label>
+    <p id="folderResult" role="status">The active session keeps its current folder until you restart.</p>
+    <button class="btn" id="setFolder">Save folder</button>
+    <button class="btn" id="closeSettings">Close</button></div>`;
+  m.hidden = false;
+  m.onclick = e => { if (e.target === m && modalDownOnBackdrop) closeModal(); };
+  $('#closeSettings').onclick = closeModal;
+  $('#setFolder').onclick = async () => {
+    const result = $('#folderResult');
+    try {
+      await api('/api/folder', {folder: $('#newFolder').value});
+      result.textContent = 'Saved. Close the console and reopen the game-specific editor launcher to switch.';
+    } catch (e) { result.textContent = e.message; }
+  };
+};
+function closeModal(){ const m = $('#modal'); m.hidden = true; m.innerHTML = ''; }
+document.addEventListener('keydown', e => { if (e.key==='Escape' && !$('#modal').hidden) closeModal(); });
+// Only a click that starts AND ends on the dark backdrop closes a dialog. Selecting text in an input by dragging
+// and letting go outside the box makes the browser send the click to the backdrop, which used to close it.
+let modalDownOnBackdrop = false;
+document.addEventListener('mousedown', e => { const m = $('#modal'); modalDownOnBackdrop = !!m && e.target === m; }, true);
+async function openClone(path){
+  if (!confirmDiscard()) return;
+  let ci;
+  try{ status('Reading '+path+'…'); ci = await api('/api/cloneinfo?path='+encodeURIComponent(path)); }
+  catch(e){ status(e.message,'err'); alert(e.message); return; }
+  status('Ready');
+  const cname = id => { const c = ci.categories.find(c=>c.id===id); return c ? c.name : 'category '+id; };
+  const cats = ci.categories.map(c=>`<option value="${c.id}">${c.id} · ${esc(c.name)}</option>`).join('');
+  let veh = '';
+  if (ci.vehicle){
+    const byV = new Map();
+    for (const d of ci.donors){ if (!byV.has(d.vehicle)) byV.set(d.vehicle, []); byV.get(d.vehicle).push(d); }
+    veh = `<option value="">Same as the source (${esc(ci.vehicle)})</option>` + [...byV].map(([v, ds]) =>
+      `<optgroup label="${esc(v)}">${ds.map(d=>`<option value="${esc(d.file)}">${esc(d.name)} — Lv ${d.lv} · ${esc(cname(d.cat))}</option>`).join('')}</optgroup>`).join('');
+  }
+  const m = $('#modal');
+  m.innerHTML = `<div class="mbox">
+    <h3>Clone “${esc(ci.name)}” <span class="meta">${esc(ci.id)} · Lv ${ci.lv} · ${esc(cname(ci.cat))}</span></h3>
+    <div class="help">Creates a <b>new weapon</b>: a copy of <code>${esc(ci.source)}</code> saved as a new file in <code>Mods\\WEAPON</code>, plus a new row at the
+      end of WEAPONTABLE and of all four WEAPONTEXT languages. Existing rows are never moved. Afterwards it opens so you can change its stats; the menu text follows them as usual.</div>
+    <div class="kv">
+      <span class="k">Name</span><span><input id="cName" style="width:100%;font-family:inherit" value="${esc(ci.name)} (copy)"></span>
+      <span class="k">File / ID</span><span><input id="cFile" value="${esc(ci.suggestion)}" style="width:260px"> <span class="meta">.sgo — letters, digits, _</span></span>
+      <span class="k">Level</span><span><input id="cLv" class="num" value="${ci.lv}" style="width:70px" inputmode="numeric"> <span class="meta">in-game Lv (source: ${ci.lv})</span></span>
+      ${ci.targets.length || ci.energy ? `<span class="k" title="Multiplies damage (and a summoned vehicle's HP × / damage ×) by how much vanilla EDF 5 strengthens the same weapon between the two levels, and sets a Wing Diver weapon's energy cost (or a core's max energy) for the new level. Magazine, reload, fire rate etc. stay as they are.">Scale stats</span>
+        <span><label class="tog" style="color:var(--text)"><input type="checkbox" id="cScale" checked> to the new level</label> <span class="meta" id="cScaleInfo"></span></span>` : ''}
+      <span class="k">Category</span><span><select id="cCat">${cats}</select></span>
+      ${ci.vehicle ? `<span class="k" title="Copies the whole vehicle block (carrier, vehicle, HP ×, damage ×, its weapons) and that weapon's text lines. Cost, call delay, level and category stay from the source.">Vehicle</span><span><select id="cVeh" style="width:100%">${veh}</select></span>` : ''}
+      <span class="k">Description</span><span><textarea id="cDesc" style="width:100%;height:110px;resize:vertical;font:13px/1.45 'Segoe UI',system-ui,sans-serif"></textarea></span>
+    </div>
+    <div class="note">${ci.flag===1||ci.flag===3||ci.pack ? 'The source is a starting/bonus/DLC-pack weapon; the clone is set up as a normal drop in the main game. ' : ''}Other languages get the new name and the source's own description.${ci.clone ? ' The source is itself a clone of '+esc(ci.clone.source)+'.' : ''}</div>
+    <div class="note err" id="cErr"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+      <button class="btn" id="cCancel">Cancel</button><button class="btn primary" id="cGo">Create weapon</button></div>
+  </div>`;
+  m.hidden = false;
+  $('#cCat').value = String(ci.cat);
+  const desc = $('#cDesc'); desc.value = ci.desc || ''; let touched = false;
+  desc.oninput = () => touched = true;
+  if ($('#cVeh')) $('#cVeh').onchange = e => {
+    const d = ci.donors.find(d=>d.file===e.target.value);
+    if (!touched) desc.value = d ? d.desc : (ci.desc||'');
+    if (d && $('#cName').value===`${ci.name} (copy)`) $('#cName').value = `${d.name} (${ci.name})`;
+  };
+  const scaleInfo = () => {
+    const el = $('#cScaleInfo'); if (!el) return;
+    const lv = +$('#cLv').value, cat = +$('#cCat').value, cls = classOfCat(cat);
+    const dn = $('#cVeh') && $('#cVeh').value ? ci.donors.find(d=>d.file===$('#cVeh').value) : null;
+    if (!/^\d+$/.test($('#cLv').value.trim())){ el.textContent = ''; return; }
+    el.innerHTML = ci.targets.map(t => {
+      const from = dn && t.curve.startsWith('vehicle') ? dn.lv : ci.stats_lv;
+      const f = levelFactor(ci.curves, cls, t.curve, from, lv);
+      if (dn && t.curve.startsWith('vehicle')) return `${esc(t.label)} ×${nice(f,2)} <span class="meta">(from the vehicle's Lv ${from})</span>`;
+      return `${esc(t.label)} ${t.value} → <b>${shortF(niceScaled(t.value*f, false))}</b> ×${nice(f,2)}`;
+    }).concat(ci.energy && cls==='Wing Diver' ? [`${esc(ci.energy.label || 'Energy cost')} ${shortF(ci.energy.value)} → <b>${shortF(energyFor(ci.energy.base, lv))}</b> <span class="meta">(base ${shortF(ci.energy.base)} × 2^(Lv ÷ 25))</span>`] : [])
+      .join(' · ') + (ci.stats_lv!==ci.lv ? ` <span class="meta">(source stats are for Lv ${ci.stats_lv})</span>` : '');
+  };
+  $('#cLv').oninput = scaleInfo; $('#cCat').onchange = scaleInfo;
+  if ($('#cVeh')) $('#cVeh').addEventListener('change', scaleInfo);
+  scaleInfo();
+  $('#cCancel').onclick = closeModal;
+  m.onclick = e => { if (e.target===m && modalDownOnBackdrop) closeModal(); };
+  $('#cName').focus(); $('#cName').select();
+  $('#cGo').onclick = async () => {
+    const lv = $('#cLv').value.trim();
+    if (!/^\d+$/.test(lv)){ $('#cErr').textContent = 'Level must be a whole number.'; return; }
+    const body = {source: ci.source, file: $('#cFile').value.trim(), name: $('#cName').value.trim(), lv: +lv,
+                  cat: +$('#cCat').value, desc: desc.value, vehicle_from: $('#cVeh') ? $('#cVeh').value || null : null,
+                  scale: !!($('#cScale') && $('#cScale').checked)};
+    $('#cGo').disabled = true; status('Creating '+body.file+'…');
+    try{
+      const r = await api('/api/clone', body);
+      closeModal();
+      await loadFiles();
+      if (mode!=='files'){ mode='files'; TED.clear(); TDUP=[]; $('#tabFiles').classList.add('on'); $('#tabTable').classList.remove('on'); $('#side').style.display=''; }
+      await openFile(r.path, true);
+      status(`Created ${r.path} (table row #${r.row}, text in ${r.text_backups.length} languages)` +
+        (r.scaled && r.scaled.length ? ' · scaled: ' + r.scaled.map(s=>`${s.field} ${s.old} → ${s.new}`).join(', ') : '') + (r.text_error ? ' · text sync FAILED: '+r.text_error : ''), r.text_error ? 'err' : 'ok');
+    }catch(e){ $('#cErr').textContent = e.message; $('#cGo').disabled = false; status('Clone failed: '+e.message, 'err'); }
+  };
+}
+
+function openObjectClone(){
+  if (!confirmDiscard()) return;
+  const base = DOC.path.split('/').pop().replace(/\.sgo$/i, '');
+  const mname = DOC.monster && DOC.monster.name;
+  const drop = at(varByName('game_object_drop_item'), 2);
+  const hasDrop = drop && Number(drop.v) !== 0;
+  const m = $('#modal');
+  m.innerHTML = `<div class="mbox">
+    <h3>Clone object <span class="meta">${esc(base)}${mname ? ' · '+esc(mname) : ''}</span></h3>
+    <div class="help">Copies this file as it is now on disk (your Mods version if you have one, else the game's) to <code>Mods\\Object\\NAME.SGO</code>. Nothing else changes and no numbers are rebalanced.
+      The game only uses the copy where something names it, e.g. a summon weapon's payload <code>app:/Object/NAME.sgo</code>, so mission enemies keep using the original.</div>
+    <div class="kv">
+      <span class="k">File name</span><span><input id="oFile" value="${esc(('SUMMON_'+base).slice(0,48))}" style="width:260px"> <span class="meta">.sgo — letters, digits, _</span></span>
+      <span class="k">Display name</span><span><input id="oName" value="${esc(mname ? mname+' (copy)' : '')}" style="width:260px"> <span class="meta">editor only (file list, Monster card)</span></span>
+      <span class="k">Item drops</span><span><label class="tog"><input type="checkbox" id="oNoDrop" ${hasDrop?'checked':''} ${drop?'':'disabled'}> turn off item drops</label>
+        <span class="meta">${drop ? 'now '+shortF(Number(drop.v))+' — so killed summons can\'t be farmed' : 'this object has no drop setting'}</span></span>
+    </div>
+    <div class="note err" id="oErr"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+      <button class="btn" id="oCancel">Cancel</button><button class="btn primary" id="oGo">Clone</button></div>
+  </div>`;
+  m.hidden = false;
+  $('#oCancel').onclick = closeModal;
+  m.onclick = e => { if (e.target===m && modalDownOnBackdrop) closeModal(); };
+  $('#oFile').focus(); $('#oFile').select();
+  $('#oGo').onclick = async () => {
+    const body = {source: DOC.path, file: $('#oFile').value.trim(), name: $('#oName').value.trim(), nodrop: $('#oNoDrop').checked};
+    $('#oGo').disabled = true; status('Cloning '+DOC.path+'…');
+    try{
+      const r = await api('/api/cloneobject', body);
+      closeModal();
+      await loadFiles(true);
+      await openFile(r.path, true);
+      status(`Cloned to ${r.path}${r.changed.length ? ' ('+r.changed.join(', ')+')' : ''} · use it as ${r.game_path}`, 'ok');
+    }catch(e){ $('#oErr').textContent = e.message; $('#oGo').disabled = false; status('Clone failed: '+e.message, 'err'); }
+  };
+}
+
+function openObjectRename(){
+  if (!confirmDiscard()) return;
+  const base = DOC.path.split('/').pop().replace(/\.sgo$/i, '');
+  const m = $('#modal');
+  m.innerHTML = `<div class="mbox">
+    <h3>Rename object <span class="meta">${esc(DOC.path)}</span></h3>
+    <div class="help">Renames the file in <code>Mods\\Object</code> and rewrites every <code>app:/Object/${esc(base)}.sgo</code> path in your Mods SGO files
+      (summon weapon payloads, other objects) to the new name. Each changed file is backed up first.
+      If a mission script or patch in Mods mentions the old name, nothing is renamed and you get the list.
+      Everyone playing online together needs the renamed files too.</div>
+    <div class="kv">
+      <span class="k">File name</span><span><input id="rFile" value="${esc(base)}" style="width:260px"> <span class="meta">.sgo — letters, digits, _</span></span>
+    </div>
+    <div class="note err" id="rErr"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+      <button class="btn" id="rCancel">Cancel</button><button class="btn primary" id="rGo">Rename</button></div>
+  </div>`;
+  m.hidden = false;
+  $('#rCancel').onclick = closeModal;
+  m.onclick = e => { if (e.target===m && modalDownOnBackdrop) closeModal(); };
+  $('#rFile').focus(); $('#rFile').select();
+  $('#rGo').onclick = async () => {
+    const body = {path: DOC.path, file: $('#rFile').value.trim()};
+    $('#rGo').disabled = true; status('Renaming '+DOC.path+'…');
+    try{
+      const r = await api('/api/renameobject', body);
+      closeModal();
+      await loadFiles(true);
+      await openFile(r.path, true);
+      const u = r.updated.length ? ` · paths updated in ${r.updated.map(x=>x.file.split('/').pop()).join(', ')}` : ' · nothing else pointed at it';
+      status(`Renamed to ${r.path}${u}`, 'ok');
+    }catch(e){ $('#rErr').textContent = e.message; $('#rGo').disabled = false; status('Rename failed: '+e.message, 'err'); }
+  };
+}
+
+function openRename(){
+  if (!confirmDiscard()) return;
+  const base = DOC.path.split('/').pop().replace(/\.sgo$/i, ''), id = DOC.table.id;
+  const m = $('#modal');
+  m.innerHTML = `<div class="mbox">
+    <h3>Rename “${esc(DOC.table.name)}” <span class="meta">${esc(id)} · row #${DOC.table.index}</span></h3>
+    <div class="help">Renames the file in <code>Mods\WEAPON</code> and updates its WEAPONTABLE row (ID and <code>app:/weapon/…</code> path) and the editor's clone notes, all at once.
+      The row stays where it is, so saved games (which remember row numbers) and the WEAPONTEXT rows (matched by row) stay attached. The old file and table are backed up first.
+      Everyone playing online together needs the renamed files too.</div>
+    <div class="kv">
+      <span class="k">File name</span><span><input id="rFile" value="${esc(base)}" style="width:260px"> <span class="meta">.sgo — letters, digits, _</span></span>
+      <span class="k">ID</span><span><input id="rId" value="${esc(id)}" style="width:260px"> <label class="tog"><input type="checkbox" id="rSame" ${id===base?'checked':''}> same as file name</label></span>
+    </div>
+    <div class="note err" id="rErr"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+      <button class="btn" id="rCancel">Cancel</button><button class="btn primary" id="rGo">Rename</button></div>
+  </div>`;
+  m.hidden = false;
+  const sync = () => { if ($('#rSame').checked){ $('#rId').value = $('#rFile').value.trim(); $('#rId').disabled = true; } else $('#rId').disabled = false; };
+  $('#rSame').onchange = sync; $('#rFile').oninput = sync; sync();
+  $('#rCancel').onclick = closeModal;
+  m.onclick = e => { if (e.target===m && modalDownOnBackdrop) closeModal(); };
+  $('#rFile').focus(); $('#rFile').select();
+  $('#rGo').onclick = async () => {
+    const body = {path: DOC.path, file: $('#rFile').value.trim(), id: $('#rId').value.trim()};
+    $('#rGo').disabled = true; status('Renaming '+DOC.path+'…');
+    try{
+      const r = await api('/api/rename', body);
+      closeModal();
+      await loadFiles(true);
+      await openFile(r.path, true);
+      status(`Renamed to ${r.path} · ID ${r.id} (table row #${r.row} kept)`, 'ok');
+    }catch(e){ $('#rErr').textContent = e.message; $('#rGo').disabled = false; status('Rename failed: '+e.message, 'err'); }
+  };
+}
+
+// ------------------------------------------------------------------ weapon table
+let WT = null, TED = new Map(), TDUP = [], tsort = {k:'i', dir:1}, tfilter = {q:'', cat:'', cls:''};
+function TDIRTY(){ return TED.size + TDUP.length; }
+const FLAG_NAMES = {0:'0 · normal', 1:'1 · starting weapon', 3:'3 · DLC'};
+function showFiles(){
+  if (mode==='files') return;
+  if (!confirmDiscard()) return;
+  mode='files'; TED.clear(); TDUP=[];
+  $('#tabFiles').classList.add('on'); $('#tabTable').classList.remove('on'); $('#side').style.display='';
+  if (DOC) { location.hash='file='+encodeURIComponent(DOC.path); renderDoc(); }
+  else $('#view').innerHTML = '<div class="empty">Pick a file on the left.</div>';
+}
+async function showTable(focusId){
+  if (mode==='files' && DIRTY && !confirm('Discard unsaved changes in '+DOC.path+'?')) return;
+  DIRTY=0; mode='table';
+  $('#tabTable').classList.add('on'); $('#tabFiles').classList.remove('on'); $('#side').style.display='none';
+  location.hash='table';
+  status('Loading weapon table…');
+  try{ WT = await api('/api/weapontable'); }catch(e){ status(e.message,'err'); $('#view').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; return; }
+  TED.clear(); TDUP=[];
+  if (typeof focusId === 'string') tfilter.q = focusId;
+  renderTable();
+  status(`Weapon table: ${WT.rows.length} rows (${WT.endian}-endian); weapon text: ${WT.text_rows} rows`);
+}
+function catName(id){ const c = WT.categories.find(c=>c.id===id); return c ? c.name : 'category '+id; }
+function rowVal(r, k){ const e = TED.get(r.i); return e && k in e ? e[k] : r[k]; }
+function renderTable(){
+  const v = $('#view');
+  const cats = WT.categories.map(c=>`<option value="${c.id}">${c.id} · ${esc(c.name)}</option>`).join('');
+  v.innerHTML = `<div class="toolbar">
+      <h2>${esc(sessionInfo.tableName)}</h2>
+      <button id="tSave" class="btn primary" disabled onclick="saveTable()">Save</button>
+      <button class="btn" onclick="showTable()" title="Discard edits and reload">Reload</button>
+      <input id="tq" placeholder="Search name / id / file…" style="font-family:inherit;width:220px" value="${esc(tfilter.q)}">
+      <select id="tcat"><option value="">All categories</option>${cats}</select>
+      <span class="meta" id="tcount"></span>
+    </div>
+    <div class="help card">
+      <b>Level:</b> the game shows <code>Lv = trunc(table value × 25)</code> (the exe multiplies by 0.25 then 100 in single precision; same in 4.1 and 5).
+      Type the in-game level in the <b>Lv</b> box and the stored value is filled in for you (e.g. Lv 23 → 0.92).
+      <span class="exact">×25</span> shows the exact product, so 0.94 (=23.5) still shows as Lv 23.
+      <b>Drop weight</b> (?) is 0 for weapons that never drop (starter gear). <b>Flag</b>: 0 normal, 1 starting weapon, 3 DLC.
+      ${STARS?'<b>★ caps</b>: max stars per slot (capacity · damage · accuracy · speed · reload · fire rate); edit them in the raw tree for now.':''}
+      Row order matters — only append, never reorder. ${features.weaponClone ? '<b>clone…</b> makes a new weapon from a row: a new weapon file plus a new row at the end of the table and of every text language (new weapons appear in their category like the DLC ones, which Sandlot also appended).' : '<b>dup</b> appends a copy of a row (and its text) at the end.'}
+    </div>
+    <table class="wt"><thead><tr>
+      <th data-k="i">#</th><th data-k="id">ID</th><th data-k="en">Name</th><th data-k="cat">Category</th>
+      <th data-k="lv">Lv</th><th data-k="raw">Stored</th><th data-k="drop">Drop wt</th><th data-k="flag">Flag</th>${STARS?'<th>★ caps</th>':''}<th data-k="file">File</th><th></th>
+    </tr></thead><tbody id="tbody"></tbody></table>`;
+  $('#tcat').value = tfilter.cat;
+  $('#tq').oninput = e => { tfilter.q = e.target.value; fillTable(); };
+  $('#tcat').onchange = e => { tfilter.cat = e.target.value; fillTable(); };
+  v.querySelectorAll('th[data-k]').forEach(th => th.onclick = () => {
+    tsort = {k: th.dataset.k, dir: tsort.k===th.dataset.k ? -tsort.dir : 1}; fillTable();
+  });
+  fillTable();
+}
+function fillTable(){
+  const q = tfilter.q.trim().toLowerCase();
+  let rows = WT.rows.filter(r => (tfilter.cat==='' || String(rowVal(r,'cat'))===tfilter.cat) &&
+      (!q || (r.id+' '+r.en+' '+r.jp+' '+r.file).toLowerCase().includes(q)));
+  const k = tsort.k, d = tsort.dir;
+  rows.sort((a,b)=>{ let x=rowVal(a,k), y=rowVal(b,k); if (k==='lv'){x=lvOf(rowVal(a,'raw'));y=lvOf(rowVal(b,'raw'));}
+    if (typeof x==='string') return d*x.localeCompare(y); return d*((x>y)-(x<y)) || (a.i-b.i); });
+  $('#tcount').textContent = `${rows.length} of ${WT.rows.length} shown`;
+  const catOpts = WT.categories.map(c=>`<option value="${c.id}">${c.id} · ${esc(c.name)}</option>`).join('');
+  const tb = $('#tbody');
+  const html = rows.slice(0, 2000).map(r => {
+    const raw = rowVal(r,'raw'), flag = rowVal(r,'flag'), drop = rowVal(r,'drop');
+    const e = TED.get(r.i) || {};
+    const dc = k => k in e ? ' dirty' : '';
+    const flagOpts = Object.entries(FLAG_NAMES).map(([v,n])=>`<option value="${v}">${n}</option>`).join('') + (FLAG_NAMES[flag]===undefined?`<option value="${flag}">${flag}</option>`:'');
+    const fname = r.file.replace(/^app:\/weapon\//i,'');
+    const stars = Array.isArray(r.stars) ? `<td class="mono" title="${r.stars.map((s,i)=>(SLOT_NAMES[i]||i)+': '+s).join('\n')}">${r.stars.join('·')}</td>` : (STARS?'<td></td>':'');
+    return `<tr data-i="${r.i}" class="${r.isnew?'newrow':''}">
+      <td class="mono">${r.i}</td><td class="mono">${esc(r.id)}</td>
+      <td class="nm">${esc(r.en)}<div class="jp">${esc(r.jp)}</div></td>
+      <td><select class="cat${dc('cat')}">${catOpts}</select></td>
+      <td><input class="lv${dc('raw')}" value="${lvOf(raw)}" inputmode="numeric"></td>
+      <td><input class="raw${dc('raw')}" value="${shortF(raw)}"> <span class="exact">×25=${(f32(raw)*25).toFixed(2)}</span></td>
+      <td><input class="drop${dc('drop')}" value="${shortF(drop)}"></td>
+      <td><select class="flag${dc('flag')}">${flagOpts}</select></td>
+      ${stars}
+      <td>${r.loose ? `<a title="Open ${esc(fname)} (Mods)" data-open="WEAPON/${esc(fname)}">${esc(fname)}</a>`
+        : r.vanilla ? `<a class="vanlink" title="Open the vanilla ${esc(fname)} from Root.cpk (saving copies it into Mods)" data-open="WEAPON/${esc(fname)}">${esc(fname)} <span class="exact">cpk</span></a>`
+        : `<span class="nofile" title="File not found in Mods\\WEAPON or Root.cpk">${esc(fname)}</span>`}</td>
+      <td>${features.weaponClone && !r.isnew ? `<button class="btn small" data-clone="WEAPON/${esc(fname)}" title="Make a new weapon from this one (new file + new table row + new text)">clone…</button>` : ''}
+        <button class="btn small${features.weaponClone?' adv':''}" data-dup title="Raw: append a copy of this row (and its text) at the end of the table, pointing at the same file">dup</button></td></tr>`;
+  }).join('');
+  tb.innerHTML = html;
+  tb.querySelectorAll('tr').forEach(tr => {
+    const r = WT.rows[+tr.dataset.i];
+    const cs = tr.querySelector('select.cat'); cs.value = String(rowVal(r,'cat'));
+    if (cs.value !== String(rowVal(r,'cat'))) cs.insertAdjacentHTML('beforeend', `<option value="${rowVal(r,'cat')}" selected>${rowVal(r,'cat')} · ?</option>`);
+    tr.querySelector('select.flag').value = String(rowVal(r,'flag'));
+  });
+  updateTSave();
+}
+function tedit(i, k, val){
+  const r = WT.rows[i]; let e = TED.get(i) || {};
+  if (val === r[k]) delete e[k]; else e[k] = val;
+  if (Object.keys(e).length) TED.set(i, e); else TED.delete(i);
+  updateTSave();
+}
+function updateTSave(){ const b=$('#tSave'); if (b){ const n=TDIRTY(); b.disabled=!n; b.textContent=n?`Save (${n})`:'Save'; } }
+document.addEventListener('input', e => {
+  if (mode!=='table') return;
+  const tr = e.target.closest('tr[data-i]'); if (!tr) return;
+  const i = +tr.dataset.i, el = e.target, r = WT.rows[i];
+  if (el.classList.contains('lv')){
+    const t = el.value.trim(); if (!/^\d+$/.test(t)) { el.style.color='var(--bad)'; return; } el.style.color='';
+    const raw = rawFor(+t);
+    const keep = lvOf(r.raw)===+t ? r.raw : raw;
+    tedit(i,'raw', keep);
+    const ri = tr.querySelector('input.raw'); ri.value = shortF(keep); ri.nextElementSibling.textContent = '×25='+(f32(keep)*25).toFixed(2);
+    el.classList.toggle('dirty', keep!==r.raw); ri.classList.toggle('dirty', keep!==r.raw);
+  } else if (el.classList.contains('raw')){
+    const x = Number(el.value); if (el.value.trim()==='' || isNaN(x)) { el.style.color='var(--bad)'; return; } el.style.color='';
+    const v = f32(x); tedit(i,'raw', v === f32(r.raw) ? r.raw : v);
+    tr.querySelector('input.lv').value = lvOf(v); el.nextElementSibling.textContent='×25='+(v*25).toFixed(2);
+    const d = v!==f32(r.raw); el.classList.toggle('dirty',d); tr.querySelector('input.lv').classList.toggle('dirty',d);
+  } else if (el.classList.contains('drop')){
+    const x = Number(el.value); if (el.value.trim()==='' || isNaN(x)) { el.style.color='var(--bad)'; return; } el.style.color='';
+    const v=f32(x); tedit(i,'drop', v===f32(r.drop)?r.drop:v); el.classList.toggle('dirty', v!==f32(r.drop));
+  }
+});
+document.addEventListener('change', e => {
+  if (mode!=='table') return;
+  const tr = e.target.closest('tr[data-i]'); if (!tr) return;
+  const i = +tr.dataset.i, el = e.target, r = WT.rows[i];
+  if (el.classList.contains('cat')){ tedit(i,'cat',+el.value); el.classList.toggle('dirty', +el.value!==r.cat); }
+  if (el.classList.contains('flag')){ tedit(i,'flag',+el.value); el.classList.toggle('dirty', +el.value!==r.flag); }
+});
+document.addEventListener('click', e => {
+  if (mode!=='table') return;
+  const a = e.target.closest('a[data-open]');
+  if (a){ if (!confirmDiscard()) return; TED.clear(); TDUP=[]; mode='files';
+    $('#tabFiles').classList.add('on'); $('#tabTable').classList.remove('on'); $('#side').style.display='';
+    openFile(a.dataset.open, true); return; }
+  const cb = e.target.closest('button[data-clone]');
+  if (cb){ if (TDIRTY() && !confirm('Discard unsaved table edits?')) return; TED.clear(); TDUP=[]; updateTSave(); openClone(cb.dataset.clone); return; }
+  const b = e.target.closest('button[data-dup]');
+  if (b){
+    const i = +b.closest('tr').dataset.i;
+    if (!confirm(`Append a copy of row #${i} (${WT.rows[i].id}) at the end of the weapon table and weapon text?\nIt is written when you press Save. Edit its ID/file afterwards with the raw editor if needed.`)) return;
+    TDUP.push(i);
+    const src = WT.rows[i]; const nr = Object.assign({}, src, rowVal(src,'raw')!==src.raw?{raw:rowVal(src,'raw')}:{}, {i: WT.rows.length, isnew:true});
+    WT.rows.push(nr); fillTable(); status(`Row #${i} will be appended as #${nr.i} on save`);
+  }
+});
+async function saveTable(){
+  if (!TDIRTY()) return;
+  const edits = [...TED.entries()].filter(([i])=>!WT.rows[i].isnew).map(([i,e]) => Object.assign({i}, e));
+  const newEdits = [...TED.entries()].filter(([i])=>WT.rows[i].isnew);
+  status('Saving weapon table…');
+  try{
+    const r = await api('/api/weapontable/save', {edits, duplicate: TDUP});
+    if (newEdits.length) await api('/api/weapontable/save', {edits: newEdits.map(([i,e])=>Object.assign({i},e))});
+    await showTable();
+    status(`Saved weapon table (${r.rows} rows). Backup: ${r.backup}${r.text_backup?' · text backups: '+[].concat(r.text_backup).join(', '):''}`, 'ok');
+  }catch(e){ status('Save failed: '+e.message,'err'); alert('Save failed:\n'+e.message); }
+}
+
+// ------------------------------------------------------------------ boot
+(async () => {
+  try { await loadFiles(); } catch(e){ status('Cannot reach the editor server: '+e.message,'err'); return; }
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h==='table') showTable();
+  else if (h.startsWith('file=')) openFile(h.slice(5), true);
+})();
+window.addEventListener('hashchange', () => {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h==='table' && mode!=='table') showTable();
+  else if (h.startsWith('file=') && (!DOC || DOC.path!==h.slice(5) || mode!=='files')) {
+    if (mode==='table') showFiles();
+    if (mode==='files' && (!DOC || DOC.path!==h.slice(5))) openFile(h.slice(5));
+  }
+});
+</script>
+</body>
+</html>

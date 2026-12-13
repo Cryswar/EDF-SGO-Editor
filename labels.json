@@ -1,0 +1,3342 @@
+{
+ "_readme": "Field labels for the SGO editor. Sections: 'weapon' (Mods/WEAPON/*.SGO), 'object' (Mods/Object/*.SGO), 'config' (CONFIG.SGO / PACKAGE.SGO), '*' (any file). Each key is an SGO variable name. Fields: label (short name), help (tooltip), unit ('frames' shows seconds at 60 fps next to the value), items (names for list elements, by index), group (section heading in the editor). Unknown variables still show up, just without a label. Lines marked (?) are educated guesses - correct them as you learn more. choices (text fields): a dropdown of allowed values, either a list or {game id: list}; each entry is a value or [value, description].",
+ "_layout": {
+  "_readme": "How field groups are arranged on the page, per section. 'columns' = lists of group names stacked top to bottom, one list per column. '@cp' = the bullet-class parameters (Ammo_CustomParameter), '@other' = unlabelled fields. Groups not listed go underneath. Reopen the file to see a change.",
+  "weapon": {
+   "columns": [
+    [
+     "Damage",
+     "Ammo",
+     "@cp",
+     "Identity"
+    ],
+    [
+     "Firing",
+     "Reload",
+     "Secondary",
+     "Lock-on",
+     "Visual"
+    ]
+   ]
+  }
+ },
+ "weapon": {
+  "name": {
+   "group": "Identity",
+   "label": "Weapon name",
+   "help": "Display name strings. The menus show the names from _WEAPONTEXT instead; these are used in a few other places.",
+   "items": [
+    "Japanese",
+    "English",
+    "Language 3"
+   ]
+  },
+  "xgs_scene_object_class": {
+   "group": "Identity",
+   "label": "Weapon class",
+   "help": "Engine class implementing the weapon. Changing it changes how the weapon behaves and which parameters are read. List: every weapon class EDF5.exe can create.",
+   "choices": {
+    "EDF5": [
+     [
+      "Weapon_BasicShoot",
+      "Standard gun: fires every Fire interval while held. Most rifles, shotguns, snipers, launchers, and Air Raider deployables/support (547 vanilla files)."
+     ],
+     [
+      "Weapon_BasicSemiAuto",
+      "One shot per trigger press (G&M semi-auto sniper line)."
+     ],
+     [
+      "Weapon_Gatling",
+      "Spins up before firing (Hand Gatlings, Flame Revolver)."
+     ],
+     [
+      "Weapon_HomingShoot",
+      "Lock-on launcher: hold to lock, fire at the locks. Burst becomes the lock count (see Burst count). Missile launchers, homing lasers."
+     ],
+     [
+      "Weapon_Throw",
+      "Thrown items: grenades, cluster bombs, thrown smoke markers."
+     ],
+     [
+      "Weapon_ChargeShoot",
+      "Wing Diver energy weapon that reloads by draining energy (most Wing Diver weapons)."
+     ],
+     [
+      "Weapon_PreChargeShoot",
+      "Wing Diver weapon that charges up before it fires (Mag Blaster, Raijin, Spine Blaster)."
+     ],
+     [
+      "Weapon_HeavyShoot",
+      "Fencer heavy weapon: cannons, heavy shotguns, rockets, needle guns."
+     ],
+     [
+      "Weapon_ImpactHammer",
+      "Fencer hammer/blade: hold to charge, releases a shockwave."
+     ],
+     [
+      "Weapon_Swing",
+      "Fencer blasthole spear."
+     ],
+     [
+      "Weapon_PileBanker",
+      "Fencer Flashing Spear (rapid multi-thrust)."
+     ],
+     [
+      "Weapon_Shield",
+      "Fencer shield (blocks, Shield Bash)."
+     ],
+     [
+      "Weapon_RadioContact",
+      "Air Raider radio call: bombers and other off-map strikes."
+     ],
+     [
+      "Weapon_LaserMarkerCallFire",
+      "Air Raider laser-guided strike (cruise missiles, Tempest)."
+     ],
+     [
+      "Weapon_LaserMarker",
+      "Laser Guide Kit: paints targets for allied homing missiles."
+     ],
+     [
+      "Weapon_MarkerShooter",
+      "Guide Beacon Gun: fires beacons that homing missiles follow."
+     ],
+     [
+      "Weapon_VehicleShoot",
+      "Vehicle-mounted weapon."
+     ],
+     [
+      "Weapon_VehicleMaser",
+      "Vehicle maser (Thunder)."
+     ],
+     [
+      "Weapon_VehicleRailGun",
+      "Vehicle railgun. No vanilla weapon file uses it (untested)."
+     ],
+     [
+      "Weapon_Accessory",
+      "Support equipment / Wing Diver cores. Does not fire."
+     ]
+    ]
+   }
+  },
+  "WeaponIcon": {
+   "group": "Identity",
+   "label": "Icon",
+   "help": "Icon id shown in the equip menu."
+  },
+  "use_underground": {
+   "group": "Identity",
+   "label": "Usable underground",
+   "help": "1 = can be used in cave/underground missions, 0 = disabled there (typical for air raids/vehicles)."
+  },
+  "resource": {
+   "group": "Identity",
+   "label": "Resources",
+   "help": "Extra files loaded with the weapon (models, effects)."
+  },
+  "AmmoDamage": {
+   "group": "Damage",
+   "label": "Damage",
+   "help": "Damage per bullet/hit at weapon level. For healing weapons this is the heal amount; negative values are sometimes used for heals. Multiplied by difficulty/online scaling for enemies only."
+  },
+  "AmmoExplosion": {
+   "group": "Damage",
+   "label": "Blast radius (m)",
+   "help": "Explosion radius in metres. 0 = no explosion (direct hit only)."
+  },
+  "AmmoIsPenetration": {
+   "group": "Damage",
+   "label": "Piercing",
+   "help": "1 = bullets pass through enemies, 0 = stop on first hit."
+  },
+  "AmmoHitImpulseAdjust": {
+   "group": "Damage",
+   "label": "Knockback scale",
+   "help": "Multiplier for the push/knockback applied on hit."
+  },
+  "AmmoHitSizeAdjust": {
+   "group": "Damage",
+   "label": "Hitbox scale",
+   "help": "Multiplier for the bullet's collision size."
+  },
+  "AmmoCount": {
+   "group": "Ammo",
+   "label": "Magazine size",
+   "help": "Shots per magazine (or charges / units deployable). On lock-on weapons it can also set how many targets you can lock (see Burst count)."
+  },
+  "AmmoSpeed": {
+   "group": "Ammo",
+   "label": "Bullet speed (m/frame)",
+   "help": "Metres travelled per frame (60 fps). Range ≈ AmmoSpeed × AmmoAlive."
+  },
+  "AmmoAlive": {
+   "group": "Ammo",
+   "label": "Bullet lifetime",
+   "unit": "frames",
+   "help": "How many frames the bullet exists. Range = AmmoSpeed × AmmoAlive. For call-ins (vehicle/strike markers) and timed explosives this is also the Effective / Detonation Time shown in the text (÷ 60)."
+  },
+  "AmmoGravityFactor": {
+   "group": "Ammo",
+   "label": "Gravity factor",
+   "help": "How strongly gravity pulls the bullet (0 = flies straight)."
+  },
+  "AmmoSize": {
+   "group": "Ammo",
+   "label": "Bullet size",
+   "help": "Visual/collision size of the projectile."
+  },
+  "AmmoOwnerMove": {
+   "group": "Ammo",
+   "label": "Inherit owner velocity",
+   "help": "Fraction of the shooter's movement added to the bullet."
+  },
+  "AmmoClass": {
+   "group": "Ammo",
+   "label": "Bullet class",
+   "help": "Projectile class (SolidBullet01, LaserBullet02, MissileBullet01, ShieldBashBullet01, ...). Determines what Ammo_CustomParameter means."
+  },
+  "AmmoModel": {
+   "group": "Ammo",
+   "label": "Bullet model",
+   "help": "Projectile model / model id."
+  },
+  "AmmoColor": {
+   "group": "Ammo",
+   "label": "Bullet colour",
+   "help": "RGBA, 0..1 (values > 1 glow brighter).",
+   "items": [
+    "R",
+    "G",
+    "B",
+    "A"
+   ]
+  },
+  "Ammo_CustomParameter": {
+   "group": "Ammo",
+   "label": "Bullet-class parameters",
+   "help": "Extra parameters whose meaning depends on AmmoClass (e.g. missile turn rate, flame spread, summoned object for Weapon_Accessory/Reinforcements)."
+  },
+  "AmmoHitSe": {
+   "group": "Ammo",
+   "label": "Hit sound",
+   "help": "Sound played on impact."
+  },
+  "Ammo_EquipVoice": {
+   "group": "Ammo",
+   "label": "Equip voice",
+   "help": "Voice line(s) when equipping/firing."
+  },
+  "FireInterval": {
+   "group": "Firing",
+   "label": "Fire interval",
+   "unit": "frames",
+   "help": "Frames between shots. Rate of fire = 60 / FireInterval shots per second (0 = every frame)."
+  },
+  "FireCount": {
+   "group": "Firing",
+   "label": "Bullets per shot",
+   "help": "Projectiles spawned per trigger pull (shotgun pellets, multi-missiles)."
+  },
+  "FireBurstCount": {
+   "group": "Firing",
+   "label": "Burst count",
+   "help": "Shots fired per trigger pull, FireBurstInterval frames apart. A burst also stops when the magazine runs dry, so a burst larger than the magazine just empties it, and a smaller one leaves the rest loaded for the next pull. Lock-on weapons (Lock-on type not 0, Distribution type 0): when you fire, the burst becomes the number of locked targets. How many targets you can lock: if the FIRST number of Magazine size (the ★5 value, before upgrades) is not larger than this, up to the full upgraded magazine; if it is larger, up to the smaller of magazine and this. Example: HAIL MAX, magazine ★5 10 / burst 10, upgraded to 14 → locks and fires 14."
+  },
+  "FireBurstInterval": {
+   "group": "Firing",
+   "label": "Burst interval",
+   "unit": "frames",
+   "help": "Frames between shots inside a burst."
+  },
+  "FireAccuracy": {
+   "group": "Firing",
+   "label": "Spread (accuracy)",
+   "help": "Random spread. Lower = more accurate (0 = perfect)."
+  },
+  "FireSpreadType": {
+   "group": "Firing",
+   "label": "Spread type",
+   "help": "How the shots of one trigger pull (FireCount) are aimed, inside ±Spread width (radians). 0 = no pattern, only the random Spread (accuracy) cone. 1 = random horizontal angle per shot. 2 = even horizontal fan, from −width to +width. 3 = random vertical angle per shot. 4 = even vertical fan (from a throw or a low arc, the shots land in a line going forward). Any other value acts like 0. The accuracy cone is still added on top. From EDF5.exe 1403931A0."
+  },
+  "FireSpreadWidth": {
+   "group": "Firing",
+   "label": "Spread width",
+   "help": "Half-width of the Spread type pattern in radians: shots go from −width to +width (0.1 ≈ ±6°, 0.3 ≈ ±17°). Unused when Spread type is 0."
+  },
+  "FireType": {
+   "group": "Firing",
+   "label": "Fire type",
+   "help": "0 = normal, 1 = charge/hold-release, others class-specific (?)"
+  },
+  "FireCondition": {
+   "group": "Firing",
+   "label": "Fire condition",
+   "help": "Trigger behaviour (semi/full auto/charge) (?)"
+  },
+  "FireRecoil": {
+   "group": "Firing",
+   "label": "Recoil",
+   "help": "Camera/aim kick per shot."
+  },
+  "FireVector": {
+   "group": "Firing",
+   "label": "Fire direction offset",
+   "help": "Direction vector override (used by mortars/air raids)."
+  },
+  "FireSe": {
+   "group": "Firing",
+   "label": "Fire sound",
+   "help": "Sound played when firing."
+  },
+  "FireLoadSe": {
+   "group": "Firing",
+   "label": "Load sound"
+  },
+  "EnergyChargeRequire": {
+   "group": "Firing",
+   "label": "Energy cost",
+   "help": "Wing Diver energy. [0] = star tuple, ★5 value first. Weapons: energy per shot/charge. Cores: max energy (★0 = 70%, ★5 = 100%, ★10 ≈ 120%); charge (×0.06/s), flight (×0.15/s) and boost (×0.03) all scale from its ★5 value, times the core effects 208/205/201. [1] = on weapons the base cost before level scaling: in every vanilla Wing Diver weapon the ★5 value = [1] × 2^(level ÷ 25), level capped at 100 (so ×2 every 25 levels, ×16 max); on cores 95–300. The core setup code (EDF5.exe 2F8450) does not use [1]. -1 = uses no energy."
+  },
+  "AngleAdjust": {
+   "group": "Firing",
+   "label": "Angle adjust",
+   "help": "Muzzle angle correction."
+  },
+  "Range": {
+   "group": "Firing",
+   "label": "Range (m)",
+   "help": "Effective/display range in metres (also auto-aim distance for some classes)."
+  },
+  "ReloadTime": {
+   "group": "Reload",
+   "label": "Reload time",
+   "unit": "frames",
+   "help": "Frames to reload (60 = 1 s). For ReloadType 1/2 (Air Raider credits) this is the points needed, shown as \"pt\" in the text."
+  },
+  "ReloadType": {
+   "group": "Reload",
+   "label": "Reload type",
+   "help": "0 = normal timed reload, 1 = automatic background timer, 2 = mission credits, ex. vehicles"
+  },
+  "ReloadInit": {
+   "group": "Reload",
+   "label": "Initial charge",
+   "help": "Fraction of the reload already done at mission start (1.0 = ready immediately, 0 = must charge first)."
+  },
+  "ReloadAnimation": {
+   "group": "Reload",
+   "label": "Reload animation"
+  },
+  "SecondaryFire_Type": {
+   "group": "Secondary",
+   "label": "Secondary fire type",
+   "help": "What the zoom/secondary button does: 0 none, 1 zoom, others class-specific (EDF5: 2 Air Raider ZE guns, 3 bombs (detonate), 4 Fencer dash/boost weapons, 5 Fencer hammers/rollers, 6 shields) (?). Setting it to 1 makes the parameter below a plain float zoom factor (2.0 by default)."
+  },
+  "SecondaryFire_Parameter": {
+   "group": "Secondary",
+   "label": "Secondary fire parameter",
+   "help": "With type 1 (zoom): the zoom factor as a plain float, not a list (vanilla 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 6.5, 8.0, 12.0). The menu's Zoom line ('4.0x' / '----') is generated from it. Other types use a list (usually empty)."
+  },
+  "LockonType": {
+   "group": "Lock-on",
+   "label": "Lock-on type",
+   "help": "0 = none, others = homing/lock modes."
+  },
+  "LockonTargetType": {
+   "group": "Lock-on",
+   "label": "Lock-on target type",
+   "help": "0 = locks on to enemies by itself. 1 = can only lock on to an Air Raider's laser guide kit / guide beacon target (Leviathan, Haytal, Phoenix). Matches all 72 vanilla lock-on weapons; set 1 -> 0 to let a guide-only launcher lock by itself."
+  },
+  "LockonRange": {
+   "group": "Lock-on",
+   "label": "Lock-on range (m)"
+  },
+  "LockonTime": {
+   "group": "Lock-on",
+   "label": "Lock-on time",
+   "unit": "frames",
+   "help": "Frames to acquire one lock."
+  },
+  "LockonHoldTime": {
+   "group": "Lock-on",
+   "label": "Lock hold time",
+   "unit": "frames"
+  },
+  "LockonFailedTime": {
+   "group": "Lock-on",
+   "label": "Lock failed time",
+   "unit": "frames"
+  },
+  "LockonAngle": {
+   "group": "Lock-on",
+   "label": "Lock-on angle",
+   "help": "Horizontal / vertical lock-on cone.",
+   "items": [
+    "Horizontal",
+    "Vertical"
+   ]
+  },
+  "Lockon_AutoTimeOut": {
+   "group": "Lock-on",
+   "label": "Auto time-out"
+  },
+  "Lockon_DistributionType": {
+   "group": "Lock-on",
+   "label": "Distribution type",
+   "help": "How multiple locks are spread over targets. 0: one missile per lock, the burst becomes the lock count and the lock limit comes from Magazine size / Burst count (see Burst count). Other values: the lock limit is Bullets per shot, and the lock count becomes the number of missiles per shot."
+  },
+  "Lockon_FireEndToClear": {
+   "group": "Lock-on",
+   "label": "Clear locks after firing"
+  },
+  "MuzzleFlash": {
+   "group": "Visual",
+   "label": "Muzzle flash"
+  },
+  "MuzzleFlash_CustomParameter": {
+   "group": "Visual",
+   "label": "Muzzle flash parameters"
+  },
+  "ShellCase": {
+   "group": "Visual",
+   "label": "Shell casing"
+  },
+  "ShellCase_CustomParameter": {
+   "group": "Visual",
+   "label": "Shell casing parameters"
+  },
+  "ShellCaseDischargeSe": {
+   "group": "Visual",
+   "label": "Shell casing sound"
+  },
+  "AimAnimation": {
+   "group": "Visual",
+   "label": "Aim animation"
+  },
+  "BaseAnimation": {
+   "group": "Visual",
+   "label": "Base animation"
+  },
+  "ChangeAnimation": {
+   "group": "Visual",
+   "label": "Weapon-swap animation"
+  },
+  "animation_model": {
+   "group": "Visual",
+   "label": "Animation model"
+  },
+  "Sight_animation_model": {
+   "group": "Visual",
+   "label": "Sight model"
+  },
+  "ModelConstraint": {
+   "group": "Visual",
+   "label": "Model constraint"
+  },
+  "custom_parameter": {
+   "group": "Visual",
+   "label": "Weapon-class parameters",
+   "help": "Class-specific parameters for xgs_scene_object_class. Shared start: [0] recoil animation, [1]-[3] (?).\nWeapon_PreChargeShoot (Mag Blaster, Reflectron, Spine/Destroyer Blaster, Bolt Gun/Shooter) uses [4]-[7] for the 'fades as the tank empties' effect (EDF5.exe 3A3ED0/397580): factor = ([7] + (1-[7]) x ammo left/magazine) ^ [4]. [4] = curve exponent (Mag Blaster 2.0, so 25% at half a tank). [5] = a base value the factor also scales (bit 1). [6] = bitmask of what the factor scales (bits 1/2/4/32/64 = bullet stats, 16 = shots per fire; Mag Blaster 7). [7] = floor (0 = fades to nothing). To turn the fade off, set [6] to 0 (as vanilla Bolt Guns do) or [7] to 1.0.\nWeapon_BasicShoot (Rapier, Spark Vine, Ranger guns) only reads [0]-[3]; Weapon_ChargeShoot uses [4]+ for its charge behaviour."
+  },
+  "name.en": {
+   "group": "Identity",
+   "label": "Name (English)",
+   "help": "Name stored in the weapon file. The equip menu shows the name from WEAPONTEXT instead."
+  },
+  "name.ja": {
+   "group": "Identity",
+   "label": "Name (Japanese)"
+  },
+  "name.cn": {
+   "group": "Identity",
+   "label": "Name (Chinese)"
+  },
+  "name.kr": {
+   "group": "Identity",
+   "label": "Name (Korean)"
+  },
+  "AmmoDamageReduce": {
+   "group": "Damage",
+   "label": "Damage falloff",
+   "items": [
+    "Damage × at max range",
+    "Falloff curve (?)"
+   ],
+   "help": "[0] = damage multiplier reached at the end of the range (0.5 = half damage). The weapon text's second damage number (Damage $0～$1) is AmmoDamage × [0]."
+  },
+  "ExtPrams": {
+   "group": "Firing",
+   "label": "Extra parameters",
+   "help": "Class-specific. Shown in the weapon text as Charge Speed (Wing Diver), Swing Speed / Ready Speed (Fencer), Delay, etc. Can be a star tuple."
+  }
+ },
+ "object": {
+  "game_object_durability": {
+   "group": "Core",
+   "label": "Base HP (durability)",
+   "help": "Base hit points before difficulty/mission-rank scaling. Final HP ≈ durability × difficulty factor × level_adjust curve (see notes)."
+  },
+  "game_object_level_adjust": {
+   "group": "Core",
+   "label": "Level adjust",
+   "help": "How strongly HP/attack scale with mission rank. Default is about 10 when absent. Summons auto-scale with this."
+  },
+  "xgs_scene_object_class": {
+   "group": "Core",
+   "label": "Object class",
+   "help": "Engine class for this object (e.g. HumanSoldier, AiArmySoldier, Vehicle...)."
+  },
+  "game_object_drop_item": {
+   "group": "Core",
+   "label": "Drop items",
+   "help": "What the object drops on death (armor/health/weapon boxes) and their chances."
+  },
+  "game_object_encount": {
+   "group": "Core",
+   "label": "Encounter settings"
+  },
+  "game_object_kill_counter": {
+   "group": "Core",
+   "label": "Kill counter category"
+  },
+  "game_object_vehicle_mask": {
+   "group": "Core",
+   "label": "Vehicle mask",
+   "help": "Which vehicles this unit may ride."
+  },
+  "game_object_camera_setting": {
+   "group": "Core",
+   "label": "Camera settings"
+  },
+  "game_object_talk_setting": {
+   "group": "Core",
+   "label": "Talk / radio settings"
+  },
+  "game_object_formation": {
+   "group": "Core",
+   "label": "Formation"
+  },
+  "game_object_ai_route_update_distance": {
+   "group": "AI",
+   "label": "AI route update distance"
+  },
+  "soldier_weapon_slot": {
+   "group": "Soldier",
+   "label": "Weapon slots",
+   "help": "Default weapons per slot (AI soldiers fire these)."
+  },
+  "soldier_load_weapon": {
+   "group": "Soldier",
+   "label": "Loaded weapons",
+   "help": "Weapon SGOs preloaded for this soldier."
+  },
+  "soldier_config": {
+   "group": "Soldier",
+   "label": "Soldier config",
+   "help": "Movement speed, jump, boost/dash values etc."
+  },
+  "soldier_color": {
+   "group": "Soldier",
+   "label": "Soldier colours"
+  },
+  "soldier_spotlight": {
+   "group": "Soldier",
+   "label": "Spotlight"
+  },
+  "human_type": {
+   "group": "Soldier",
+   "label": "Human type"
+  },
+  "human_voice": {
+   "group": "Soldier",
+   "label": "Voices"
+  },
+  "human_se_table": {
+   "group": "Soldier",
+   "label": "Sound table"
+  },
+  "human_move_node": {
+   "group": "Soldier",
+   "label": "Move node"
+  },
+  "human_wakeup_node": {
+   "group": "Soldier",
+   "label": "Wake-up node"
+  },
+  "human_ragdoll_quality": {
+   "group": "Soldier",
+   "label": "Ragdoll quality"
+  },
+  "human_frame_skip_enable": {
+   "group": "Soldier",
+   "label": "Frame skip"
+  },
+  "human_direction_adjust": {
+   "group": "Soldier",
+   "label": "Direction adjust"
+  },
+  "human_aim_target_adjust_node": {
+   "group": "Soldier",
+   "label": "Aim target node"
+  },
+  "appeal_animation": {
+   "group": "Soldier",
+   "label": "Emote animations"
+  },
+  "gauge_setting": {
+   "group": "Soldier",
+   "label": "Gauge settings"
+  },
+  "heavy_booster_setting": {
+   "group": "Soldier",
+   "label": "Fencer booster settings"
+  },
+  "booster_setting": {
+   "group": "Soldier",
+   "label": "Booster settings"
+  },
+  "pale_wing_booster_core": {
+   "group": "Soldier",
+   "label": "Wing Diver core"
+  },
+  "ai_type": {
+   "group": "AI",
+   "label": "AI type"
+  },
+  "ai_attack_pattern": {
+   "group": "AI",
+   "label": "AI attack pattern"
+  },
+  "ai_attack_setting": {
+   "group": "AI",
+   "label": "AI attack setting"
+  },
+  "ai_approach_distance": {
+   "group": "AI",
+   "label": "AI approach distance"
+  },
+  "insectbase_MoveSpeed": {
+   "group": "Monster",
+   "label": "Move speed"
+  },
+  "insectbase_MoveSpeedScale": {
+   "group": "Monster",
+   "label": "Move speed scale"
+  },
+  "insectbase_DamageReaction": {
+   "group": "Monster",
+   "label": "Damage reaction"
+  },
+  "ant_MoveSpeedUp": {
+   "group": "Monster",
+   "label": "Ant speed-up"
+  },
+  "bee_FlySpeedBase": {
+   "group": "Monster",
+   "label": "Bee fly speed"
+  },
+  "bullet_class": {
+   "group": "Monster",
+   "label": "Bullet class"
+  },
+  "bullet_custom_param": {
+   "group": "Monster",
+   "label": "Bullet parameters"
+  },
+  "submerge_height": {
+   "group": "Monster",
+   "label": "Submerge height"
+  },
+  "vehicle_basic": {
+   "group": "Vehicle",
+   "label": "Vehicle basics"
+  },
+  "vehicle_setup": {
+   "group": "Vehicle",
+   "label": "Vehicle setup"
+  },
+  "vehicle_weapon_setting": {
+   "group": "Vehicle",
+   "label": "Vehicle weapons"
+  },
+  "vehicle_riding_position": {
+   "group": "Vehicle",
+   "label": "Seats"
+  },
+  "ragdoll": {
+   "group": "Physics",
+   "label": "Ragdoll"
+  },
+  "ragdoll_contact": {
+   "group": "Physics",
+   "label": "Ragdoll contact"
+  },
+  "animation_model": {
+   "group": "Visual",
+   "label": "Animation model"
+  },
+  "material_animation": {
+   "group": "Visual",
+   "label": "Material animation"
+  },
+  "resource": {
+   "group": "Visual",
+   "label": "Resources"
+  },
+  "game_sound": {
+   "group": "Visual",
+   "label": "Sounds"
+  }
+ },
+ "config": {
+  "ModeList": {
+   "label": "Game modes",
+   "help": "Per game mode: names, scripts, mission list, and per-difficulty scaling tables."
+  },
+  "PackageName": {
+   "label": "Package name"
+  },
+  "SoldierInit": {
+   "label": "Soldier initial loadouts"
+  },
+  "SoldierWeaponCategory": {
+   "label": "Weapon categories",
+   "help": "Index = category number used in the weapon table. Each entry is a text key (Weapon_*) from TEXTTABLE."
+  },
+  "WeaponTable": {
+   "label": "Weapon table file"
+  },
+  "WeaponText": {
+   "label": "Weapon text file"
+  }
+ },
+ "*": {},
+ "star": {
+  "_readme": "EDF5 upgradeable stats are 6-number lists [value, kind, slot, max stars, spread, curve]. Formula from EDF5.exe 0x14008c8c0.",
+  "items": [
+   {
+    "label": "Value (★5)",
+    "help": "The stat at 5 stars. Other star levels are computed from it."
+   },
+   {
+    "label": "Kind",
+    "help": "kind = 4 × display type + direction. Direction (kind & 3): 0 = grows with stars (damage, capacity, speed), 1 = shrinks with stars (reload, fire interval, spread). Vanilla: 0 capacity, 8 damage, 13 accuracy, 16 speed, 21 reload, 25 fire interval."
+   },
+   {
+    "label": "Slot",
+    "help": "Which star counter this stat uses: 0 capacity, 1 damage, 2 accuracy, 3 speed/range, 4 reload, 5 fire rate. Indexes the star caps in the weapon table row."
+   },
+   {
+    "label": "Max ★",
+    "help": "Stars stop counting above this (the weapon table row also lists caps per slot)."
+   },
+   {
+    "label": "Spread",
+    "help": "How far the stat moves with stars, as a fraction of the value. 0 stars = value × (1 − spread) for growing stats, × (1 + spread) for shrinking ones."
+   },
+   {
+    "label": "Curve",
+    "help": "Exponent: the value moves by spread × (stars ÷ 5) ^ curve. 1 = linear, 0.5 = fast early gains, 1.5 = slow start."
+   }
+  ]
+ },
+ "_blocks": {
+  "barrage": {
+   "label": "Barrage",
+   "help": "Shells fired at the marked spot. Layout matches EDF 4.1 (verified there by RE). Shell damage is the weapon's AmmoDamage; the spread of impact points is AmmoExplosion (text: Attack Radius).",
+   "items": [
+    {
+     "label": "Aim scatter",
+     "items": [
+      "Tilt (rad)",
+      "Random yaw (rad)"
+     ]
+    },
+    {
+     "label": "Spawn offset",
+     "items": [
+      "Distance (m)",
+      "Height (m)"
+     ],
+     "help": "Where shells start relative to the target. Flight time ≈ distance ÷ shell speed frames."
+    },
+    {
+     "label": "Shell count",
+     "help": "Shown in the text as Shots."
+    },
+    {
+     "label": "Shell interval",
+     "unit": "frames",
+     "help": "Frames between flames. 0 = one per frame. Vanilla 2 (4 on Hellstorm napalm)."
+    },
+    {
+     "label": "Shell bullet class",
+     "help": "AmmoClass of each shell, e.g. FlameBullet02, RocketBullet01, LaserBullet01."
+    },
+    {
+     "label": "Shell speed (m/frame)",
+     "help": "AmmoSpeed of each shell, m per frame."
+    },
+    {
+     "label": "Shell gravity factor",
+     "help": "AmmoGravityFactor of each shell (lands in the same bullet field). Negative makes shells rise, if the shell class applies gravity. Vanilla: -2 napalm flames, 1 Blood Storm rockets, 12 mortar strikes."
+    },
+    {
+     "label": "Shell size",
+     "help": "AmmoSize of each shell."
+    },
+    {
+     "label": "Shell hit-size adjust",
+     "help": "AmmoHitSizeAdjust of each shell (not hit impulse). Vanilla 1."
+    },
+    {
+     "label": "Shell blast radius (m)",
+     "help": "Explosion radius of each shell. Shown in the text as Blast Area."
+    },
+    {
+     "label": "Shell lifetime",
+     "unit": "frames",
+     "help": "AmmoAlive of each shell."
+    },
+    {
+     "label": "Shell piercing",
+     "help": "Non-zero = AmmoIsPenetration on (passes through enemies)."
+    },
+    {
+     "label": "Shell colour",
+     "items": [
+      "R",
+      "G",
+      "B",
+      "A"
+     ],
+     "help": "AmmoColor of each shell."
+    },
+    {
+     "label": "Shell class parameters",
+     "help": "Ammo_CustomParameter for the shell's own bullet class."
+    },
+    {
+     "label": "Shell model",
+     "help": "Model path (string) for the shells, or 0 for none."
+    },
+    {
+     "label": "Delay before first shell",
+     "unit": "frames",
+     "help": "Frames to wait after the spawner starts."
+    },
+    {
+     "label": "Held fire sound",
+     "help": "1 = the fire sound [17] plays once as a held sound for the whole barrage and fades out after the last shell. 0 = it plays again for each volley."
+    },
+    {
+     "label": "Fire sound",
+     "help": "Sound block [enabled, cue, volume, pitch, ?, range], played at the spawn point. 0 = none."
+    },
+    {
+     "label": "Hit sound",
+     "help": "Sound block handed to the shells (use not traced). 0 = none."
+    },
+    {
+     "label": "All at once (optional)",
+     "help": "Optional 20th value. 1 = fire all shells in one volley instead of one per interval."
+    }
+   ]
+  },
+  "vehicle": {
+   "label": "Vehicle drop",
+   "items": [
+    {
+     "label": "Carrier object",
+     "help": "Transport that flies the container in."
+    },
+    {
+     "label": "Container object"
+    },
+    {
+     "label": "Vehicle object",
+     "help": "The vehicle you get. Its game_object_durability is the base HP."
+    },
+    {
+     "label": "Vehicle setup",
+     "help": "Layout after [0] depends on the vehicle type. Bikes/helicopters: [2] = [fuel, fuel use], [3] = weapons. Tanks: [2] = weapons. Exoskeletons: [4] = weapons.",
+     "items": [
+      {
+       "label": "HP / damage multiplier",
+       "items": [
+        "HP ×",
+        "Damage ×"
+       ],
+       "help": "HP = vehicle object durability × [0] (matches the vanilla text for 122 of 123 vehicles). [1] scales the vehicle's weapons (EDF 4.1 RE: stored as a power multiplier; not verified in 5)."
+      },
+      {
+       "label": "Handling (?)"
+      }
+     ]
+    }
+   ]
+  },
+  "sound": {
+   "label": "Sound",
+   "help": "Sound played by the bullet. Same shape in missiles, pile bunkers, turrets, napalm and barrage strikes.",
+   "items": [
+    {
+     "label": "Enabled (?)",
+     "help": "0/1"
+    },
+    {
+     "label": "Sound cue"
+    },
+    {
+     "label": "Volume"
+    },
+    {
+     "label": "Pitch"
+    },
+    {
+     "label": "[4] (?)",
+     "help": "Always 1 in vanilla."
+    },
+    {
+     "label": "Hearing distance (?)"
+    }
+   ]
+  }
+ },
+ "cp": {
+  "_readme": "Ammo_CustomParameter layouts by AmmoClass (or xgs_scene_object_class when AmmoClass is empty). items = names per index; {\"ref\": \"barrage\"} reuses a block from _blocks; \"switch\": index picks a layout by that element's value. A layout with \"game\": \"EDF5\" is only used for that game (layouts read from EDF 5 data; EDF 4.1 may differ).",
+  "SmokeCandleBullet01": {
+   "game": "EDF5",
+   "help": "Air Raider call-in marker (artillery and vehicle requests): a thrown smoke marker that lands, smokes, waits [2] frames, then starts the barrage or vehicle delivery. EDF5.exe ctor 140180CB0 (shared with SmokeCandleBullet02), flight update 140182270, landing/timer states 140182DF0, start of strike 140183220. Online it sends OnlineSys_IndirectRequest (type 0/2) or OnlineSys_VehicleRequest (type 1). Vanilla: AmmoSize 1, AmmoAlive 1800, AmmoSpeed 0.4 (vehicles) or 1.2 (artillery).",
+   "switch": 3,
+   "cases": {
+    "0": {
+     "items": [
+      {
+       "label": "Smoke spread",
+       "help": "Each smoke puff drifts off in a random direction at a random speed between 0 and AmmoSize × [0] m per frame (read in the ctor into the smoke emitter's speed range). Puff size itself is fixed at AmmoSize × 0.05–0.1. Vanilla is always 0.05 with AmmoSize 1. Visual only."
+      },
+      {
+       "label": "Smoke puff life",
+       "unit": "frames",
+       "help": "Each smoke puff lives a random 0.9–1.1 × this many frames; a second glow sprite lives 0.25 × this. 0 or less = no smoke at all (both emitters are skipped). Vanilla: 120 for artillery and all Whale/gunship strikes, 180 for vehicle requests."
+      },
+      {
+       "label": "Call delay",
+       "unit": "frames",
+       "help": "Frames after the marker lands before the strike starts or the vehicle request is sent (stored as [2] ÷ 60 seconds and compared with the marker's state timer). For barrages, voice [5][1] plays 0.5 s before this. Vanilla: 240 artillery, 120 vehicles, 15–150 Whale strikes (see SmokeCandleBullet02)."
+      },
+      {
+       "label": "Type",
+       "help": "0 = barrage: [4] is the shell block (artillery, Whale/gunship). 1 = vehicle request: [4] is the carrier/container/vehicle block. 2 = third mode with no vanilla user: fires [4] as a sequence of shots from the caller, with voice [1] on the first and [2] on the last (layout of [4] for this mode not documented). Changing the type also changes how [4] is read, so swap the whole [4] block with it."
+      },
+      {
+       "ref": "barrage"
+      },
+      {
+       "label": "Radio voices",
+       "items": [
+        "On landing",
+        "Before firing / first shot",
+        "After the attack"
+       ],
+       "help": "Three voice-cue names (empty string = silent). [0] plays when the marker lands (artillery: 砲兵目標確認 'target confirmed'; Whale weapons put the firing line here). [1] plays 0.5 s before a barrage fires (type 0) or with the first shot/drop. [2] plays at the end ('after attack'). Vanilla Whale weapons mostly leave [1] and [2] empty."
+      }
+     ]
+    },
+    "1": {
+     "items": [
+      {
+       "label": "Smoke spread",
+       "help": "Each smoke puff drifts off in a random direction at a random speed between 0 and AmmoSize × [0] m per frame (read in the ctor into the smoke emitter's speed range). Puff size itself is fixed at AmmoSize × 0.05–0.1. Vanilla is always 0.05 with AmmoSize 1. Visual only."
+      },
+      {
+       "label": "Smoke puff life",
+       "unit": "frames",
+       "help": "Each smoke puff lives a random 0.9–1.1 × this many frames; a second glow sprite lives 0.25 × this. 0 or less = no smoke at all (both emitters are skipped). Vanilla: 120 for artillery and all Whale/gunship strikes, 180 for vehicle requests."
+      },
+      {
+       "label": "Call delay",
+       "unit": "frames",
+       "help": "Frames after the marker lands before the strike starts or the vehicle request is sent (stored as [2] ÷ 60 seconds and compared with the marker's state timer). For barrages, voice [5][1] plays 0.5 s before this. Vanilla: 240 artillery, 120 vehicles, 15–150 Whale strikes (see SmokeCandleBullet02)."
+      },
+      {
+       "label": "Type",
+       "help": "0 = barrage: [4] is the shell block (artillery, Whale/gunship). 1 = vehicle request: [4] is the carrier/container/vehicle block. 2 = third mode with no vanilla user: fires [4] as a sequence of shots from the caller, with voice [1] on the first and [2] on the last (layout of [4] for this mode not documented). Changing the type also changes how [4] is read, so swap the whole [4] block with it."
+      },
+      {
+       "ref": "vehicle"
+      },
+      {
+       "label": "Radio voices",
+       "items": [
+        "On landing",
+        "Before firing / first shot",
+        "After the attack"
+       ],
+       "help": "Three voice-cue names (empty string = silent). [0] plays when the marker lands (artillery: 砲兵目標確認 'target confirmed'; Whale weapons put the firing line here). [1] plays 0.5 s before a barrage fires (type 0) or with the first shot/drop. [2] plays at the end ('after attack'). Vanilla Whale weapons mostly leave [1] and [2] empty."
+      },
+      {
+       "label": "Pop in directly",
+       "help": "Optional 7th value, vehicle requests only (read only when cp has more than 6 items and the value is > 0). When a game-state flag blocks the normal flown-in delivery (flag not identified; likely mode/mission dependent), a vehicle with this set to 1 appears right at the marker with the ビークルポップ effect instead of the request just ending. Vanilla: 1 only on the Free Bike line; all other vehicles leave it out."
+      }
+     ]
+    }
+   }
+  },
+  "SmokeCandleBullet02": {
+   "game": "EDF5",
+   "help": "Whale/gunship strike marker: same code as SmokeCandleBullet01 (ctor 140180CB0 with a flag set), but with its own vtable, an extra collision pass every frame (update 140184E50 = 140182270 + 140146220), an extra glow trail on the marker, and hit mode +0x404 = 3 instead of 2. Vanilla fires it as a fast shot (AmmoSpeed 4–9 m/frame, AmmoAlive 34–60) with bullet_marker_gun.rab, always type 0 (barrage).",
+   "items": [
+    {
+     "label": "Smoke spread",
+     "help": "Each smoke puff drifts off in a random direction at a random speed between 0 and AmmoSize × [0] m per frame (read in the ctor into the smoke emitter's speed range). Puff size itself is fixed at AmmoSize × 0.05–0.1. Vanilla is always 0.05 with AmmoSize 1. Visual only."
+    },
+    {
+     "label": "Smoke puff life",
+     "unit": "frames",
+     "help": "Each smoke puff lives a random 0.9–1.1 × this many frames; a second glow sprite lives 0.25 × this. 0 or less = no smoke at all (both emitters are skipped). Vanilla: 120 for artillery and all Whale/gunship strikes, 180 for vehicle requests."
+    },
+    {
+     "label": "Call delay",
+     "unit": "frames",
+     "help": "Frames after the marker lands before the Whale fires (stored as [2] ÷ 60 seconds). Voice [5][1] plays 0.5 s before this if set. Vanilla 15–150: 15 Lapis cannons and T2HS Rocket Cannon, 30 Rocket and 120mm Neutralize Cannons, 60 Autocannons, Miniguns, Vulcans and most 150mm/105mm, 120 early 105mm and 180mm, 150 190mm Cannon."
+    },
+    {
+     "label": "Type",
+     "help": "0 = barrage (the only vanilla value for this class): [4] is the shell block. 1 = vehicle request and 2 = sequenced shots also exist in the shared code (see SmokeCandleBullet01)."
+    },
+    {
+     "ref": "barrage"
+    },
+    {
+     "label": "Radio voices",
+     "items": [
+      "On landing",
+      "Before firing / first shot",
+      "After the attack"
+     ],
+     "help": "Three voice-cue names (empty string = silent). [0] plays when the marker lands (artillery: 砲兵目標確認 'target confirmed'; Whale weapons put the firing line here). [1] plays 0.5 s before a barrage fires (type 0) or with the first shot/drop. [2] plays at the end ('after attack'). Vanilla Whale weapons mostly leave [1] and [2] empty."
+    }
+   ]
+  },
+  "Weapon_LaserMarkerCallFire": {
+   "items": [
+    {
+     "label": "Call delay",
+     "unit": "frames",
+     "help": "Read into weapon+1820/+1824 by the ctor (3A0A60). Vanilla 10-120."
+    },
+    {
+     "label": "Follow the laser",
+     "help": "1 = the strike point keeps following your targeting laser while it fires (Bulge Laser: drag the beam around). 0 = it stays where you first marked (Spritefall). EDF5.exe update 3A1488: each frame the follow point moves toward the laser hit at up to [2][0] m/frame, smoothed by [2][1], and becomes the strike target when this is non-zero."
+    },
+    {
+     "label": "Follow speed / smoothing",
+     "items": [
+      "Max speed (m/frame)",
+      "Smoothing (0-1)"
+     ],
+     "help": "Only used with Follow the laser = 1. Vanilla Bulge Laser 0.6-0.8 and 0.05."
+    },
+    {
+     "label": "Type (?)",
+     "help": "weapon+1828. 0 and 1 set up the marker; 1 also sets a flag (+167A). Vanilla always 0."
+    },
+    {
+     "ref": "barrage"
+    },
+    {
+     "label": "Radio voices",
+     "help": "Voice clips: target confirmed / firing / after the attack."
+    }
+   ]
+  },
+  "Weapon_RadioContact": {
+   "items": [
+    {
+     "label": "Call delay (?)",
+     "unit": "frames"
+    },
+    {
+     "label": "[1] (?)"
+    },
+    {
+     "label": "Air strike",
+     "items": [
+      {
+       "label": "Aircraft object"
+      },
+      {
+       "label": "Aircraft count",
+       "help": "Shown in the text as the \"×N Units\" of Shots."
+      },
+      {
+       "label": "[2] (?)"
+      },
+      {
+       "label": "Altitude (?)"
+      },
+      {
+       "label": "Speed (?)"
+      },
+      {
+       "label": "[5] (?)"
+      },
+      {
+       "label": "[6] (?)"
+      },
+      {
+       "label": "[7] (?)"
+      },
+      {
+       "label": "[8] (?)"
+      },
+      {
+       "label": "[9] (?)"
+      },
+      {
+       "ref": "barrage",
+       "label": "Bomb run"
+      }
+     ]
+    },
+    {
+     "label": "Radio voices",
+     "help": "Voice clips: target confirmed / firing / after the attack."
+    }
+   ]
+  },
+  "SentryGunBullet01": {
+   "help": "Read from EDF5.exe: thrown-turret ctor 1401736C0, deployed turret ctor 140174A70, fire 1401754C0. The turret's bullets use the weapon's AmmoDamage (with stars), AmmoExplosion, AmmoIsPenetration and AmmoColor. Bullet speed, lifetime and size come from [13], [12] and [14] here, not from the weapon's AmmoSpeed/AmmoAlive/AmmoSize; those apply to the thrown turret itself.",
+   "items": [
+    {
+     "label": "Soldier-weapon flag (?)",
+     "help": "1 or 0. 1 gives the turret's bullets the same three flags the game sets on a soldier's own weapons (EDF5.exe 307C40); 0 leaves them like a vehicle or other weapon. Vanilla 1: ZE/ZEX Launchers and FZ-GUN M2/MD/MX; 0: everything else. In-game effect not confirmed."
+    },
+    {
+     "label": "Unused",
+     "help": "Not read by the sentry code. Vanilla is always \"\"."
+    },
+    {
+     "label": "Landing grace",
+     "unit": "frames",
+     "help": "Counts down from the throw; until it reaches 0 the turret ignores the contact that would start deploying it. Vanilla 0."
+    },
+    {
+     "label": "Deploy delay",
+     "help": "After it lands, the turret waits this many ticks (times a value from the contact event) before it unfolds and starts working. Vanilla 8, 16 for the ZE Sniper and ZE Launcher."
+    },
+    {
+     "label": "Range (m)",
+     "help": "Targeting range: how far away the turret picks enemies. Bullets can fly further or fall short, depending on [12] × [13]."
+    },
+    {
+     "label": "Turn speed",
+     "help": "How fast the turret turns to aim. Vanilla 0.01-0.05."
+    },
+    {
+     "label": "Startup delay",
+     "unit": "frames"
+    },
+    {
+     "label": "Bone",
+     "help": "Model bone the muzzle is attached to (vanilla \"spine\")."
+    },
+    {
+     "label": "Muzzle offset",
+     "help": "Where bullets spawn, relative to the bone: [side, up, forward] in metres. Vanilla [0, 0.25, 1.25].",
+     "items": [
+      "Side",
+      "Up",
+      "Forward"
+     ]
+    },
+    {
+     "label": "Bullet class"
+    },
+    {
+     "label": "Shots before despawn",
+     "help": "After the last shot the turret waits 300 frames and despawns (EDF 4.1). The weapon reloads only once all turrets are gone."
+    },
+    {
+     "label": "Gap between shots",
+     "unit": "frames",
+     "help": "Period = gap + 2 frames (EDF 4.1)."
+    },
+    {
+     "label": "Bullet lifetime",
+     "unit": "frames",
+     "help": "How long each bullet lives (the AmmoAlive for the turret's shots). Reach ≈ lifetime × speed."
+    },
+    {
+     "label": "Bullet speed",
+     "help": "Speed of the turret's bullets in m per frame (the AmmoSpeed for its shots). Vanilla ZE-GUN 10, ZER 20, ZE Blaster 30, flamers 0.5-2, rockets 0.1-1 (they accelerate)."
+    },
+    {
+     "label": "Bullet size",
+     "help": "Size of the turret's bullets (the AmmoSize for its shots). A single number also sets the hit size to min(size, 1); a pair [size, hit size] sets both (the flamers use this)."
+    }
+   ]
+  },
+  "MissileBullet01": {
+   "game": "EDF5",
+   "help": "Missiles and rockets (Ranger/Air Raider/Fencer launchers, vehicle missiles). EDF5.exe ctor 140160CF0, per-frame 140161FA0 (straight 140162330, homing 140162400, nose steering 1401626B0). Velocity = the missile's own velocity (accelerated, capped, turned) + a drift part from the launch that falls with AmmoGravityFactor before ignition and fades 10%/frame after. AmmoGravityFactor does nothing after ignition. Gotcha: the hit radius is AmmoSize x AmmoHitSizeAdjust x 0.1 (the code scales hit-size adjust by 0.1), so a size-3 missile hits within 0.3 m. Exhaust colour = AmmoColor with R x4, G x2; smoke uses AmmoColor.",
+   "items": [
+    {
+     "label": "Guidance",
+     "help": "0 = straight: only speeds up (rockets: Grant, Hornet, Volcano, Goliath). 1 = homing: turns its velocity toward the locked target (Emerald, MLRA, FORK, Arm Hound, Leopard/Ibis, Prominence). 2 = nose steering: turns the missile's nose toward the target and accelerates along the nose, so the velocity follows the nose with some drift (Phoenix, Leviathan, Haytal, Air Tortoise, Arcane). With no lock (or a dead target) modes 1 and 2 fly straight. The [10] random factors only apply in modes 1 and 2."
+    },
+    {
+     "label": "[1] unused",
+     "help": "Not read by the missile code. 0 or 1 in vanilla (1 on rockets, MLRA, FORK)."
+    },
+    {
+     "label": "Smoke trail length",
+     "unit": "frames",
+     "help": "Lifetime of each smoke-trail puff (each gets 90-110% of this). 0 = no smoke trail. A short exhaust trail (10 frames) is always added. Trails start at ignition ([7][0]). Vanilla 40-300 (100 rockets, 300 most missiles)."
+    },
+    {
+     "label": "[3] unused",
+     "items": [
+      "X",
+      "Y",
+      "Z"
+     ],
+     "help": "Not read by the EDF5 missile code (vanilla [0, 0, -0.05] everywhere). Gravity comes from AmmoGravityFactor instead, and only before ignition."
+    },
+    {
+     "label": "Acceleration",
+     "unit": "m",
+     "help": "Added to the missile's own speed every frame after ignition (m per frame, per frame), then capped at [6]. Negative slows it down (to 0 at least). The missile starts at AmmoSpeed. Vanilla 0.005 (Volcano) ... 6 (E21 Hornet); most missiles 0.02-0.08, fast lock-on launchers 0.4-2.4."
+    },
+    {
+     "label": "Turn rate",
+     "help": "Most the missile can turn per frame, in radians (0.1 = 5.7 degrees per frame). 0 = no homing. Randomised by [10][1]. Vanilla 0.025-0.8 (0 on unguided rockets). Higher gives better 'Homing Capability'."
+    },
+    {
+     "label": "Top speed",
+     "unit": "m",
+     "help": "Speed cap in m per frame (60 = 1 m/frame is 60 m/s). If AmmoSpeed is higher, the missile is slowed to this at ignition. Randomised by [10][0]. Vanilla 0.15 (Air Tortoise) ... 30 (E20/E21 Hornet)."
+    },
+    {
+     "label": "Ignition",
+     "items": [
+      "Delay (frames)",
+      "Drift kept per frame",
+      "Own speed kept per frame"
+     ],
+     "help": "[0] frames before the motor ignites. Until then there is no acceleration, no homing and no trail; the missile coasts at AmmoSpeed and falls (AmmoGravityFactor). The ignition sound [11] plays at the end. [1] multiplies the drift part of the velocity (velocity inherited from the launch, plus the fall) every delay frame (vanilla 0.8-1.0). Optional [2] multiplies the missile's own speed every delay frame (default 1). After ignition the drift part fades by 10% per frame, so the missile stops falling. Vanilla delay: 0 Phoenix/Leviathan, 15 Grant, 30 Hornet/Arm Hound/Emerald, 60 Air Tortoise, 90 vehicle side missiles."
+    },
+    {
+     "label": "Homing start",
+     "unit": "frames",
+     "help": "Frames after ignition before the missile starts turning (modes 1 and 2). Before that it flies straight (for Phoenix-type launchers this is the climb after launch; the launch direction comes from the weapon, not this class). Vanilla 0 Leopard/Ibis, 5 FORK-A, 8 Arm Hound, 15 Emerald, 120 Falcon/High Altitude Impact, 240 Phoenix/Leviathan, 300 Prominence, 500 Prominence MA."
+    },
+    {
+     "label": "Extra straight frames",
+     "unit": "frames",
+     "help": "After [8], the missile keeps aiming along its own nose (no turn) for this many more frames before it looks at the target. 0 = none. Works like adding to [8]. Only the MLRA uses 5."
+    },
+    {
+     "label": "Random factors",
+     "items": [
+      "Top speed min x",
+      "Turn rate min x"
+     ],
+     "help": "Modes 1 and 2 only. Each missile multiplies [6] by a random value between [0] and 1, and [5] by a random value between [1] and 1, so missiles of one volley fly differently. Empty list = no randomness. Give both values. Vanilla [1, 0.3] Emerald/Arm Hound, [0.25, 0.25] MLRA/FORK."
+    },
+    {
+     "ref": "sound",
+     "label": "Ignition sound"
+    }
+   ]
+  },
+  "MissileBullet02": {
+   "game": "EDF5",
+   "help": "Splitting missile (Blood Storm, Hellstorm vehicle napalm, rocket-cannon pods). Flies like MissileBullet01 (same [0]-[6]; note [7] has only 2 values and [11] is required), then releases a barrage of sub-bullets. EDF5.exe ctor 140162AD0, per-frame 140163EC0, split check 140164280. Hit radius AmmoSize x AmmoHitSizeAdjust x 0.1.",
+   "items": [
+    {
+     "label": "Guidance",
+     "help": "0 = straight: only speeds up (rockets: Grant, Hornet, Volcano, Goliath). 1 = homing: turns its velocity toward the locked target (Emerald, MLRA, FORK, Arm Hound, Leopard/Ibis, Prominence). 2 = nose steering: turns the missile's nose toward the target and accelerates along the nose, so the velocity follows the nose with some drift (Phoenix, Leviathan, Haytal, Air Tortoise, Arcane). With no lock (or a dead target) modes 1 and 2 fly straight. The [10] random factors only apply in modes 1 and 2."
+    },
+    {
+     "label": "[1] unused",
+     "help": "Not read by the missile code. 0 or 1 in vanilla (1 on rockets, MLRA, FORK)."
+    },
+    {
+     "label": "Smoke trail length",
+     "unit": "frames",
+     "help": "Lifetime of each smoke-trail puff (each gets 90-110% of this). 0 = no smoke trail. A short exhaust trail (10 frames) is always added. Trails start at ignition ([7][0]). Vanilla 40-300 (100 rockets, 300 most missiles)."
+    },
+    {
+     "label": "[3] unused",
+     "items": [
+      "X",
+      "Y",
+      "Z"
+     ],
+     "help": "Not read by the EDF5 missile code (vanilla [0, 0, -0.05] everywhere). Gravity comes from AmmoGravityFactor instead, and only before ignition."
+    },
+    {
+     "label": "Acceleration",
+     "unit": "m",
+     "help": "Added to the missile's own speed every frame after ignition (m per frame, per frame), then capped at [6]. Negative slows it down (to 0 at least). The missile starts at AmmoSpeed. Vanilla 0.005 (Volcano) ... 6 (E21 Hornet); most missiles 0.02-0.08, fast lock-on launchers 0.4-2.4."
+    },
+    {
+     "label": "Turn rate",
+     "help": "Most the missile can turn per frame, in radians (0.1 = 5.7 degrees per frame). 0 = no homing. Randomised by [10][1]. Vanilla 0.025-0.8 (0 on unguided rockets). Higher gives better 'Homing Capability'."
+    },
+    {
+     "label": "Top speed",
+     "unit": "m",
+     "help": "Speed cap in m per frame (60 = 1 m/frame is 60 m/s). If AmmoSpeed is higher, the missile is slowed to this at ignition. Randomised by [10][0]. Vanilla 0.15 (Air Tortoise) ... 30 (E20/E21 Hornet)."
+    },
+    {
+     "label": "Ignition",
+     "items": [
+      "Delay (frames)",
+      "Drift kept per frame"
+     ],
+     "help": "Same as MissileBullet01 [7], but there is no third value (own speed is kept). Vanilla [30, 0.98] Blood Storm, [0, 0.98] the rest."
+    },
+    {
+     "label": "Homing start",
+     "unit": "frames",
+     "help": "Frames after ignition before turning starts (modes 1 and 2). The split check [12] only starts after this too (mode 0 checks from ignition). Blood Storm 30."
+    },
+    {
+     "label": "Extra straight frames",
+     "unit": "frames",
+     "help": "As MissileBullet01 [9]. Vanilla 0."
+    },
+    {
+     "label": "Random factors",
+     "items": [
+      "Top speed min x",
+      "Turn rate min x"
+     ],
+     "help": "As MissileBullet01 [10]. Vanilla [1, 1] (no randomness) or empty."
+    },
+    {
+     "ref": "sound",
+     "label": "Ignition sound"
+    },
+    {
+     "label": "Split trigger",
+     "items": [
+      "Mode",
+      "Distance (m) / frames",
+      "Max angle (rad)"
+     ],
+     "help": "When the missile releases its sub-munitions [15]. Mode 0 = when the locked target is closer than [1] m AND within [2] radians of the missile's nose (Blood Storm: 50-70 m, 0.75 rad); no lock = never. Mode 1 = [1] frames after ignition (Hellstorm napalm: 120). Other modes never split."
+    },
+    {
+     "label": "Sub-munition direction",
+     "items": [
+      "Base",
+      "Min angle (rad)",
+      "Max angle (rad)"
+     ],
+     "help": "Direction each sub-munition is aimed at: [0] 0 = missile's nose, 1 = straight up, 2 = straight down; then a random cone between [1] and [2] radians around it. Blood Storm [0, 0, 0.3-0.6], Hellstorm [2, 0, 1.5] (napalm sprinkled downward)."
+    },
+    {
+     "label": "[14] unused",
+     "items": [
+      "[0]",
+      "[1]"
+     ],
+     "help": "Stored but no reader found in the MissileBullet02 code. Vanilla [1, 1.0] Blood Storm, [0, 1.0] others."
+    },
+    {
+     "label": "Sub-munitions",
+     "help": "Shells spawned at the missile's position once [12] triggers, aimed at a point 1 m away in the [13] direction. Each one is a full bullet of class [4]. The missile is removed after the last one. Spawner code 140153600 (setup) / 140153D60 (per frame), shared with other sub-bullet classes. Each sub-munition gets the missile's full AmmoDamage (not divided).",
+     "items": [
+      {
+       "label": "Aim scatter (unused here)",
+       "items": [
+        "Tilt (rad)",
+        "Random yaw (rad)"
+       ],
+       "help": "Only used when shells come from a distant spawn point (airstrikes). Here every shell starts at the parent bullet, so this is ignored. Vanilla [0, 0]."
+      },
+      {
+       "label": "Spawn offset",
+       "items": [
+        "Distance (unused here)",
+        "Height (m)"
+       ],
+       "help": "[0] is ignored here (shells start at the parent bullet). [1] is still added to the start height of each shell. Vanilla [0, 0]."
+      },
+      {
+       "label": "Shell count",
+       "help": "Number of sub-munitions. Blood Storm 10-20 rockets, Hellstorm 30 napalm shells."
+      },
+      {
+       "label": "Shell interval",
+       "unit": "frames",
+       "help": "Frames between sub-munitions. 0 = all released in the same frame (Blood Storm). Hellstorm 3."
+      },
+      {
+       "label": "Shell bullet class",
+       "help": "AmmoClass of each shell, e.g. FlameBullet02, RocketBullet01, LaserBullet01."
+      },
+      {
+       "label": "Shell speed",
+       "unit": "m",
+       "help": "AmmoSpeed of each shell, m per frame."
+      },
+      {
+       "label": "Shell gravity factor",
+       "help": "AmmoGravityFactor of each shell (lands in the same bullet field). Negative makes shells rise, if the shell class applies gravity. Vanilla: -2 napalm flames, 1 Blood Storm rockets, 12 mortar strikes."
+      },
+      {
+       "label": "Shell size",
+       "help": "AmmoSize of each shell."
+      },
+      {
+       "label": "Shell hit-size adjust",
+       "help": "AmmoHitSizeAdjust of each shell (not hit impulse). Vanilla 1."
+      },
+      {
+       "label": "Shell blast radius",
+       "unit": "m",
+       "help": "AmmoExplosion of each shell. 0 = no explosion."
+      },
+      {
+       "label": "Shell lifetime",
+       "unit": "frames",
+       "help": "AmmoAlive of each shell."
+      },
+      {
+       "label": "Shell piercing",
+       "help": "Non-zero = AmmoIsPenetration on (passes through enemies)."
+      },
+      {
+       "label": "Shell colour",
+       "items": [
+        "R",
+        "G",
+        "B",
+        "A"
+       ],
+       "help": "AmmoColor of each shell."
+      },
+      {
+       "label": "Shell class parameters",
+       "help": "Ammo_CustomParameter of the shell class (see that class)."
+      },
+      {
+       "label": "Shell model",
+       "help": "Model path (string) for the shells, or 0 for none."
+      },
+      {
+       "label": "Delay before first shell",
+       "unit": "frames",
+       "help": "Frames to wait after the spawner starts."
+      },
+      {
+       "label": "Held fire sound",
+       "help": "1 = the fire sound [17] plays once as a held sound for the whole barrage and fades out after the last shell. 0 = it plays again for each volley."
+      },
+      {
+       "label": "Fire sound",
+       "help": "Sound block [enabled, cue, volume, pitch, ?, range], played at the spawn point. 0 = none."
+      },
+      {
+       "label": "Hit sound",
+       "help": "Sound block handed to the shells (use not traced). 0 = none."
+      },
+      {
+       "label": "All at once (optional)",
+       "help": "Optional 20th value. 1 = fire all [2] shells in one volley instead of one per interval. No vanilla napalm uses it."
+      }
+     ]
+    }
+   ]
+  },
+  "HomingLaserBullet01": {
+   "game": "EDF5",
+   "help": "Read from EDF5.exe (ctor 140150AD0, update 1401513A0, steering 140151500/1515D0/151880, hit effect 140151BC0). Wing Diver homing lasers (Mirage, Geist, Fenrir, Ghost Chaser, Psiblade; nested in Gleipnir / Volcanic Cracker). Gotcha: the cp must have exactly 10 values, otherwise the bullet deletes itself the moment it spawns. Flight: starts at AmmoSpeed, gains [3] speed per frame up to [5], and after [6] frames turns toward the lock-on target by up to [4] radians per frame. With no target it flies straight. When it hits, the trail stays until it fades.",
+   "items": [
+    {
+     "label": "Steering mode",
+     "help": "0 = no homing, just accelerates in a straight line. 1 = turns the velocity itself toward the target (tight, no drift: Ghost Chaser, Psiblade). 2 = turns the nose toward the target and thrusts along it, so it swings and drifts like a missile (Mirage, Geist, Fenrir, Gleipnir). 3 = no speed or steering control at all (flies on base bullet physics)."
+    },
+    {
+     "label": "Unused",
+     "help": "Not read by the game. Vanilla 0."
+    },
+    {
+     "label": "Trail length",
+     "unit": "points",
+     "help": "Number of positions kept in the trail ribbon (about frames of trail). Also sets the impact flash duration together with [8]. Vanilla 10 (Mirage 15, Gleipnir), 20-30 (most), 45-60 (Ghost Chaser, Psiblade)."
+    },
+    {
+     "label": "Acceleration",
+     "unit": "m",
+     "help": "Added to the speed every frame (mode 2: thrust along the nose). Vanilla 0.01 (Geist, slow ramp) to 4 (Fenrir 3-Way). Speed never exceeds [5]."
+    },
+    {
+     "label": "Turn rate",
+     "unit": "rad",
+     "help": "Most it can turn toward the target per frame, in radians. Vanilla 0.5 (Geist) to 1.0; lower = wider arcs, more misses."
+    },
+    {
+     "label": "Top speed",
+     "unit": "m",
+     "help": "Speed cap in m per frame (AmmoSpeed is only the launch speed). Vanilla 0.2-0.4 (Geist), 1-6 (Mirage), 10 (Fenrir, Ghost Chaser)."
+    },
+    {
+     "label": "Homing delay",
+     "unit": "frames",
+     "help": "No steering for this many frames after launch (speed still changes). Vanilla 0-12, 60-120 (Geist, Psiblade)."
+    },
+    {
+     "label": "Homing duration",
+     "unit": "frames",
+     "help": "After the delay, homes for this many frames and then flies straight. 0 = homes until it dies (all vanilla weapons)."
+    },
+    {
+     "label": "Impact flash time",
+     "help": "Impact flash and light (radius AmmoSize × 100) last trail length [2] × this frames. Explosive bullets (AmmoExplosion > 0) show an explosion effect instead. Vanilla 1.0."
+    },
+    {
+     "label": "Unused list",
+     "help": "Must be present (an empty list) to make 10 values; not read by the game."
+    }
+   ]
+  },
+  "LaserBullet01": {
+   "game": "EDF5",
+   "help": "Read from EDF5.exe (ctor 140155B80, per-frame update 1401567B0, impact effect 140156350). Wing Diver beam lasers (Mag Blaster, Rapier, Phalanx, lances, Spine Blaster, Closed Laser, Disruptor). The beam is drawn from the point it was fired to its tip, and the whole length is one hit box AmmoSize wide (so a long, fast beam hits everything along it). Its drawn width shrinks from AmmoSize to 0 over AmmoAlive frames. All 11-12 cp values only control the impact effect (flash, sparks, light) shown where the beam hits; none change damage or flight. Sizes marked ×AmmoSize are multiplied by AmmoSize, so changing AmmoSize also rescales the whole impact effect.",
+   "items": [
+    {
+     "label": "Spark/flash colour",
+     "items": [
+      "R",
+      "G",
+      "B",
+      "A"
+     ],
+     "help": "RGBA multiplied by AmmoColor; tints the impact flash and sparks (the sparks are drawn at 2× this, the flash core at 4×). Vanilla [1,1,1,1] (or [2,2,2,1] Powerdyne)."
+    },
+    {
+     "label": "Impact light colour",
+     "items": [
+      "R",
+      "G",
+      "B",
+      "A"
+     ],
+     "help": "RGBA multiplied by AmmoColor (then ×2.5) for the short dynamic light (StencilLight) at the hit point. Vanilla [0.5..3] per channel; [2,2,2,2] on Rapier/Phalanx/lances."
+    },
+    {
+     "label": "Flash size",
+     "unit": "×AmmoSize",
+     "help": "Size of the impact flash sprite = this × AmmoSize (a second, brighter core is half that). Spark thickness is also this × AmmoSize × 0.05. Vanilla 3-15 (Mag Blaster 5, lances 8-12, Closed Laser 15)."
+    },
+    {
+     "label": "Light radius",
+     "unit": "×AmmoSize",
+     "help": "Radius of the impact light = this × AmmoSize × 5. Also scales the beam's own glow pass (× current width; not confirmed in game). Vanilla 0.5-24 (Rapier 3, Mag Blaster 6, Spine Blaster 20)."
+    },
+    {
+     "label": "Impact effect duration",
+     "unit": "frames",
+     "help": "How long the impact flash and light last; the flash fades out linearly over this time and the whole effect (sparks included) is removed after it. 0 = no impact effect at all (no flash, sparks or light). Vanilla 4 (Rapier/Phalanx) to 60 (Powerdyne)."
+    },
+    {
+     "label": "Spark count",
+     "help": "Number of spark streaks thrown from each hit. 0 = flash only. Vanilla 0 (Rapier/Phalanx), 5 (Mag Blaster), 10-30 (lances, Spine Blaster)."
+    },
+    {
+     "label": "Spark angle min",
+     "unit": "rad",
+     "help": "Sparks fly in a random direction this many radians or more away from the bounce direction (halfway between the mirror reflection of the beam and the surface normal). Sparks aimed into the surface are flipped out. Vanilla 0."
+    },
+    {
+     "label": "Spark angle max",
+     "unit": "rad",
+     "help": "Upper limit of the random spark cone (radians). Vanilla 1.5 (about 86°, a wide fan)."
+    },
+    {
+     "label": "Spark step length",
+     "unit": "×AmmoSize",
+     "help": "Distance between the points of each spark streak = this × AmmoSize, so it sets how long and fast-looking the sparks are. Vanilla 1.6 (most), 3.2 (Powerdyne), 6-6.4 (Closed Laser, Spine Blaster)."
+    },
+    {
+     "label": "Spark forward bend",
+     "unit": "×AmmoSize",
+     "help": "Each streak point is pushed a further (this × AmmoSize) along the beam's travel direction, so sparks curve forward with the beam instead of flying straight. Vanilla 0.5."
+    },
+    {
+     "label": "Spark streak points",
+     "help": "Number of points in each spark streak (its length in steps). Vanilla 5 (Rapier/Phalanx), 10, 20 (Closed Laser), 30 (Spine Blaster)."
+    },
+    {
+     "label": "Effect draw distance (optional)",
+     "help": "Optional 12th value, default 1. The impact effect is skipped when it is off screen or farther from the camera than about AmmoSize × 7000 × this (e.g. 490 m for AmmoSize 0.07). Thin beams therefore lose their sparks at range; raise this for them. Vanilla 10 on Closed Laser and Spine Blaster."
+    }
+   ]
+  },
+  "LightningBullet01": {
+   "game": "EDF5",
+   "help": "Read from EDF5.exe (ctor 14015FD90, update 140160420, bounce callback 140160B90). Wing Diver lightning (Spark Vine/Whip/Foil, Bolt Gun, Bolt Shooter, Lightning Bow, Thunder Crossbow, Raijin; nested in Thunder Orb/Cluster). Each bolt chases an invisible guide point that flies straight along the aim at AmmoSpeed per step; the bolt itself gets random kicks ([1]) and is pulled back toward the guide ([2], [5]), which gives the zig-zag. It moves [4] steps per frame and bounces off surfaces ([3]). Gotcha: AmmoAlive counts steps, not frames, so the bolt lives AmmoAlive ÷ [4] frames and the guide travels AmmoSpeed × AmmoAlive m. Hits show a fixed spark effect and a 3-frame light (radius AmmoSize × 50). Items [5]-[7] are optional.",
+   "items": [
+    {
+     "label": "Launch scatter",
+     "unit": "m",
+     "help": "At launch a random vector of this length (any direction) is added to the bolt's first-step velocity, so bolts fan out from the muzzle before the pull [2] brings them back. Vanilla 0.1-0.3 (Spark Vine/Whip), 0.25 (Lightning Bow), 1 (Bolt Shooter), 4 (Bolt Gun, Thunder Crossbow), 12 (Raijin Limit)."
+    },
+    {
+     "label": "Jitter",
+     "unit": "m",
+     "help": "Every step the bolt's velocity gets a random kick of 0 to this length in a random direction. Bigger = wilder zig-zag. Vanilla 0.2-0.75 (0.5 common)."
+    },
+    {
+     "label": "Pull to aim line",
+     "unit": "m",
+     "help": "Every step the velocity is pushed this much toward the guide point (straight aim path). Higher = tighter, straighter bolts and more range kept; too low and bolts wander off. Vanilla 0.1-1 (0.5 common). The guide does not bounce, so after a bounce this pulls the bolt back toward the aim line."
+    },
+    {
+     "label": "Bounce",
+     "help": "What happens when the bolt hits a wall or floor while moving into it: 1 = full mirror bounce, 0 = slides along the surface, in between = blend. Vanilla 1 (0.3 on the AI lightning guns)."
+    },
+    {
+     "label": "Steps per frame",
+     "help": "How many movement steps the bolt takes each frame (it also lays down that many trail points). Makes bolts look faster and shortens their life in frames (AmmoAlive ÷ this). 0 = the bolt never moves. Vanilla 3 (Spark Vine, Bolt Gun), 5 (Bolt Shooter, Lightning Bow), 10 (some Lightning Bows)."
+    },
+    {
+     "label": "Snap to aim line (optional)",
+     "help": "Optional, default 0. Each step the velocity is blended this fraction (0-1) toward the exact vector to the guide point; halved on every bounce. Makes bolts hug the aim line. Vanilla 0.05-0.4."
+    },
+    {
+     "label": "[6] unused (optional)",
+     "help": "Optional, default 0.5. Stored but no reader found in the class code. Vanilla 0.1 (Bolt Shooter, Raijin Limit) or 0.9 (Raijin, Raijin 03b1)."
+    },
+    {
+     "label": "Afterglow growth (optional)",
+     "unit": "m",
+     "help": "Optional 8th value, default 0.005: the glow particles left along the bolt's path (about 54-66 frames life, AmmoSize/2 to AmmoSize big) grow by this much per frame. No vanilla weapon sets it; not confirmed in game."
+    }
+   ]
+  },
+  "PlasmaBullet01": {
+   "game": "EDF5",
+   "help": "Read from EDF5.exe (ctor 14016DBB0, hit/explosion 14016E7F0). Wing Diver plasma balls (Plasma Cannon, Grit Shot, Splasher, Blink Ball, Plasmafall) and the Air Raider Reverse guns. A sprite ball with two particle trails; hits spawn an explosion effect sized by AmmoExplosion. Healing comes from a negative AmmoDamage, not from cp[0].",
+   "items": [
+    {
+     "label": "Style",
+     "help": "0 = plasma look (texture プラズマキャノン_01, additive trails, normal explosion effect). 1 = Reverse look (プラズマキャノン_02, other blend mode, Reverse-style explosion effect). Visual only. Vanilla 1 on the Reverse Gun/Shooter/Bomber, 0 elsewhere."
+    },
+    {
+     "label": "Trail length",
+     "unit": "frames",
+     "help": "Life of each trail puff in frames (the second, smaller trail uses at most 16); puffs shrink by AmmoSize × 0.5 ÷ this per frame. Also scales the trail's particle budget (about speed ÷ (AmmoSize/2) × this, max 120). Vanilla 30; 6 on Grit Shot/Gun and Splasher (short trails); 15 in Star Burst."
+    }
+   ]
+  },
+  "PulseBullet01": {
+   "game": "EDF5",
+   "help": "Air Raider pulse round (Pulse Machine Guns, Pulse Buster, Pulse Rapid Gun, Stardust Cannons, Diffuser sub-shots). EDF5.exe ctor 140171140, update 140171A10, drawing 140172050. None of these functions, and no helper they call, reads Ammo_CustomParameter. The cp is ignored in EDF5, so editing it changes nothing (not confirmed in game). Change AmmoColor/AmmoSize/AmmoExplosion instead. Every vanilla user has the same list [0, [1,1,1,1], [4,4,4,4], 3.0, 5.0, 3.0, 30], probably left over from an older game.",
+   "items": [
+    {
+     "label": "[0] (unused)",
+     "help": "Not read by EDF5.exe. Vanilla 0."
+    },
+    {
+     "label": "[1] colour (unused)",
+     "items": [
+      "R",
+      "G",
+      "B",
+      "A"
+     ],
+     "help": "Not read by EDF5.exe. Vanilla [1, 1, 1, 1]."
+    },
+    {
+     "label": "[2] colour (unused)",
+     "items": [
+      "R",
+      "G",
+      "B",
+      "A"
+     ],
+     "help": "Not read by EDF5.exe. Vanilla [4, 4, 4, 4]."
+    },
+    {
+     "label": "[3] (unused)",
+     "help": "Not read by EDF5.exe. Vanilla 3.0 (2.0 in Diffuser sub-shots)."
+    },
+    {
+     "label": "[4] (unused)",
+     "help": "Not read by EDF5.exe. Vanilla 5.0."
+    },
+    {
+     "label": "[5] (unused)",
+     "help": "Not read by EDF5.exe. Vanilla 3.0 (1.5 in Diffuser sub-shots)."
+    },
+    {
+     "label": "[6] (unused)",
+     "help": "Not read by EDF5.exe. Vanilla 30."
+    }
+   ]
+  },
+  "LaserBullet03": {
+   "game": "EDF5",
+   "help": "Read from EDF5.exe (ctor 140158230, update 140158A80, draw 140158BB0). Reflectron lasers: the bullet bounces off surfaces (collision mode 2, the same as LightningBullet01) and is drawn as a fading line through every bounce point. Each bounce adds a one-frame light (radius AmmoSize × 10, colour AmmoColor). The bullet lives AmmoAlive + 4 frames so the line can fade.",
+   "items": [
+    {
+     "label": "Unused",
+     "help": "Read into the bullet but nothing in the class uses it. Vanilla 0."
+    },
+    {
+     "label": "Bounce flare size",
+     "unit": "×AmmoSize",
+     "help": "A glow sprite is drawn at each bounce point, sized this × AmmoSize (fading with the line). Vanilla 10 (4-8 m flares)."
+    }
+   ]
+  },
+  "ClusterBullet01": {
+   "game": "EDF5",
+   "help": "Burst shells (Diffuser, Gleipnir, Thunder Cluster, Star Burst, Heaven's Gate, Psi Blast Wall). The shell flies AmmoAlive frames, then fires its sub-bullets [5] from where it is; it is removed once the last one is out (its own lifetime is replaced, so it does not vanish at AmmoAlive). Each sub-bullet gets the full AmmoDamage. EDF5.exe ctor 1401479A0, per-frame 140148220.",
+   "items": [
+    {
+     "label": "Speed kept per frame",
+     "help": "Shell velocity multiplier. The code applies it twice per frame, so 0.99 actually keeps 98% per frame. Vanilla 0.99 everywhere."
+    },
+    {
+     "label": "Min spread angle",
+     "help": "Each sub-bullet is aimed in a random direction between [1] and [1]+[2] radians from the base direction [3]. Vanilla 0."
+    },
+    {
+     "label": "Spread width",
+     "help": "Added to [1] to give the max cone angle (radians). 0 = all along the base direction (Heaven's Gate straight down, Psi Blast Wall straight ahead). 3.14 = any direction (Diffuser, Thunder Orb). 1.2-1.3 = a cone (Gleipnir, anti-air Diffuser)."
+    },
+    {
+     "label": "Base direction",
+     "help": "0 = straight down, 1 = straight up, 2 = shell's forward direction kept level (no up/down), 3 = shell's forward direction. Vanilla 0 Diffuser/Heaven's Gate, 1 Gleipnir/anti-air, 2 Psi Blast Wall/Final Days."
+    },
+    {
+     "label": "Lock-on",
+     "items": [
+      "Enable",
+      "Range (m)"
+     ],
+     "help": "0 = none. A list [1, range] makes the shell look for enemies within range and give each sub-bullet a random one as its target (for homing sub-bullets). Vanilla Gleipnir line [1, 100-250]; [1] is the menu's lock-on range."
+    },
+    {
+     "label": "Sub-munitions",
+     "help": "Fired from the shell's position toward a point 1 m away in the random direction from [1]-[3], one new direction per spawn. Spawner code 140153600 (setup) / 140153D60 (per frame), shared with other sub-bullet classes. Each sub-bullet gets the shell's full AmmoDamage.",
+     "items": [
+      {
+       "label": "Aim scatter (unused here)",
+       "items": [
+        "Tilt (rad)",
+        "Random yaw (rad)"
+       ],
+       "help": "Only used when shells come from a distant spawn point (airstrikes). Here every shell starts at the parent bullet, so this is ignored. Vanilla [0, 0]."
+      },
+      {
+       "label": "Spawn offset",
+       "items": [
+        "Distance (unused here)",
+        "Height (m)"
+       ],
+       "help": "[0] is ignored here (shells start at the parent bullet). [1] is still added to the start height of each shell. Vanilla [0, 0]."
+      },
+      {
+       "label": "Shell count",
+       "help": "Number of sub-bullets (shown in the text as Shots)."
+      },
+      {
+       "label": "Shell interval",
+       "unit": "frames",
+       "help": "Frames between sub-bullets. 0 = one per frame."
+      },
+      {
+       "label": "Shell bullet class",
+       "help": "AmmoClass of each shell, e.g. FlameBullet02, RocketBullet01, LaserBullet01."
+      },
+      {
+       "label": "Shell speed",
+       "unit": "m",
+       "help": "AmmoSpeed of each shell, m per frame."
+      },
+      {
+       "label": "Shell gravity factor",
+       "help": "AmmoGravityFactor of each shell (lands in the same bullet field). Negative makes shells rise, if the shell class applies gravity. Vanilla: -2 napalm flames, 1 Blood Storm rockets, 12 mortar strikes."
+      },
+      {
+       "label": "Shell size",
+       "help": "AmmoSize of each shell."
+      },
+      {
+       "label": "Shell hit-size adjust",
+       "help": "AmmoHitSizeAdjust of each shell (not hit impulse). Vanilla 1."
+      },
+      {
+       "label": "Shell blast radius",
+       "unit": "m",
+       "help": "AmmoExplosion of each shell. 0 = no explosion."
+      },
+      {
+       "label": "Shell lifetime",
+       "unit": "frames",
+       "help": "AmmoAlive of each shell."
+      },
+      {
+       "label": "Shell piercing",
+       "help": "Non-zero = AmmoIsPenetration on (passes through enemies)."
+      },
+      {
+       "label": "Shell colour",
+       "items": [
+        "R",
+        "G",
+        "B",
+        "A"
+       ],
+       "help": "AmmoColor of each shell."
+      },
+      {
+       "label": "Shell class parameters",
+       "help": "Ammo_CustomParameter of the shell class (see that class)."
+      },
+      {
+       "label": "Shell model",
+       "help": "Model path (string) for the shells, or 0 for none."
+      },
+      {
+       "label": "Delay before first shell",
+       "unit": "frames",
+       "help": "Frames to wait after the spawner starts."
+      },
+      {
+       "label": "Held fire sound",
+       "help": "1 = the fire sound [17] plays once as a held sound for the whole barrage and fades out after the last shell. 0 = it plays again for each volley."
+      },
+      {
+       "label": "Fire sound",
+       "help": "Sound block [enabled, cue, volume, pitch, ?, range], played at the spawn point. 0 = none."
+      },
+      {
+       "label": "Hit sound",
+       "help": "Sound block handed to the shells (use not traced). 0 = none."
+      },
+      {
+       "label": "All at once (optional)",
+       "help": "Optional 20th value. 1 = fire all [2] shells in one volley instead of one per interval. No vanilla napalm uses it."
+      }
+     ]
+    }
+   ]
+  },
+  "NapalmBullet01": {
+   "game": "EDF5",
+   "help": "Napalm: a shell that sticks where it lands, then sprays FlameBullet02 sprites from that spot. EDF5.exe ctor 140167CC0, per-frame 1401689F0, landing 140168DC0. Gotchas: the shell's hit radius is AmmoSize x AmmoHitSizeAdjust x 0.01, so it barely touches enemies and usually lands on the ground; AmmoDamage is split evenly over the flames ([4][2]), so more flames means less damage each. The shell is removed after the last flame.",
+   "items": [
+    {
+     "label": "[0] unused",
+     "help": "Stored, but no reader found in the napalm code. Vanilla 0."
+    },
+    {
+     "label": "Flame cone",
+     "items": [
+      "Min angle (rad)",
+      "Max angle (rad)"
+     ],
+     "help": "Each flame is aimed at a random angle between [0] and [1] radians from the surface normal where the shell landed (straight up on flat ground). Vanilla [0, 1.3] Volatile/Volcanic Napalm (wide fan), [0, 0.05] Flame Geyser (column), [0, 0.1] Hellstorm napalm."
+    },
+    {
+     "label": "Smoke trail scale (?)",
+     "help": "Multiplies AmmoSize to give a size parameter of the shell's smoke trail. Vanilla 0.05. Exact visual effect not confirmed."
+    },
+    {
+     "label": "Smoke trail length",
+     "unit": "frames",
+     "help": "Lifetime of each smoke-trail puff of the flying shell (90-110% of this). 0 = no trail. Vanilla 60."
+    },
+    {
+     "label": "Flames",
+     "help": "Starts when the shell lands. Flames start 0.01 m above the landing point and fly toward a random point in the [1] cone. Burn time is about [2] x [3] frames (Volatile Napalm 120 x 2 = 4 s, Volcanic 600 x 2 = 20 s). Spawner code 140153600 (setup) / 140153D60 (per frame), shared with other sub-bullet classes. Each flame gets the napalm's AmmoDamage divided by [2] (code at 1401682FE).",
+     "items": [
+      {
+       "label": "Aim scatter (unused here)",
+       "items": [
+        "Tilt (rad)",
+        "Random yaw (rad)"
+       ],
+       "help": "Only used when shells come from a distant spawn point (airstrikes). Here every shell starts at the parent bullet, so this is ignored. Vanilla [0, 0]."
+      },
+      {
+       "label": "Spawn offset",
+       "items": [
+        "Distance (unused here)",
+        "Height (m)"
+       ],
+       "help": "[0] is ignored here (shells start at the parent bullet). [1] is still added to the start height of each shell. Vanilla [0, 0]."
+      },
+      {
+       "label": "Shell count",
+       "help": "Number of flames. Each does AmmoDamage / this count per hit (Volatile Napalm 240 / 120 = 2). Vanilla 120 (Volatile), 300 (Flame Geyser), 600 (Volcanic)."
+      },
+      {
+       "label": "Shell interval",
+       "unit": "frames",
+       "help": "Frames between flames. 0 = one per frame. Vanilla 2 (4 on Hellstorm napalm)."
+      },
+      {
+       "label": "Shell bullet class",
+       "help": "AmmoClass of each shell, e.g. FlameBullet02, RocketBullet01, LaserBullet01."
+      },
+      {
+       "label": "Shell speed",
+       "unit": "m",
+       "help": "AmmoSpeed of each shell, m per frame."
+      },
+      {
+       "label": "Shell gravity factor",
+       "help": "AmmoGravityFactor of each shell (lands in the same bullet field). Negative makes shells rise, if the shell class applies gravity. Vanilla: -2 napalm flames, 1 Blood Storm rockets, 12 mortar strikes."
+      },
+      {
+       "label": "Shell size",
+       "help": "AmmoSize of each shell."
+      },
+      {
+       "label": "Shell hit-size adjust",
+       "help": "AmmoHitSizeAdjust of each shell (not hit impulse). Vanilla 1."
+      },
+      {
+       "label": "Shell blast radius",
+       "unit": "m",
+       "help": "AmmoExplosion of each shell. 0 = no explosion."
+      },
+      {
+       "label": "Shell lifetime",
+       "unit": "frames",
+       "help": "AmmoAlive of each shell."
+      },
+      {
+       "label": "Shell piercing",
+       "help": "Non-zero = AmmoIsPenetration on (passes through enemies)."
+      },
+      {
+       "label": "Shell colour",
+       "items": [
+        "R",
+        "G",
+        "B",
+        "A"
+       ],
+       "help": "AmmoColor of each shell."
+      },
+      {
+       "label": "Shell class parameters",
+       "help": "Ammo_CustomParameter of the shell class (see that class)."
+      },
+      {
+       "label": "Shell model",
+       "help": "Model path (string) for the shells, or 0 for none."
+      },
+      {
+       "label": "Delay before first shell",
+       "unit": "frames",
+       "help": "Frames to wait after the spawner starts."
+      },
+      {
+       "label": "Held fire sound",
+       "help": "1 = the fire sound [17] plays once as a held sound for the whole barrage and fades out after the last shell. 0 = it plays again for each volley."
+      },
+      {
+       "label": "Fire sound",
+       "help": "Sound block [enabled, cue, volume, pitch, ?, range], played at the spawn point. 0 = none."
+      },
+      {
+       "label": "Hit sound",
+       "help": "Sound block handed to the shells (use not traced). 0 = none."
+      },
+      {
+       "label": "All at once (optional)",
+       "help": "Optional 20th value. 1 = fire all [2] shells in one volley instead of one per interval. No vanilla napalm uses it."
+      }
+     ]
+    },
+    {
+     "ref": "sound",
+     "label": "Landing sound"
+    }
+   ]
+  },
+  "GrenadeBullet01": {
+   "game": "EDF5",
+   "help": "Hand grenades and grenade launchers. EDF5.exe ctor 14014FC30, per-frame 140150810, bounce 140150500. The fuse is AmmoAlive (plus optional [6]); there is no fuse slot. Gravity is AmmoGravityFactor ([1] and [2] are not read). Gotcha: impact grenades (mode not 1) that run out of AmmoAlive in the air vanish without exploding. Collision: AmmoSize is halved and AmmoHitSizeAdjust is x0.2 (hit radius about AmmoSize x AmmoHitSizeAdjust x 0.1).",
+   "items": [
+    {
+     "label": "Detonation",
+     "help": "1 = timed: does not explode on contact, bounces (see [3]) and explodes only when AmmoAlive runs out (MG11J, Bound Grenade, UM-J launchers, Sticky/Splash Grenade, vehicle grenades). Any other value = explodes on contact. Vanilla also uses 0 (hand grenades, Firecracker), 2 (UM launchers, Triple BR), 3 (Stampede), 4 (Firecracker 0); the bullet code treats 0/2/3/4 the same."
+    },
+    {
+     "label": "[1] unused",
+     "help": "Not read by the EDF5 grenade code (vanilla -0.004 everywhere). Use AmmoGravityFactor."
+    },
+    {
+     "label": "[2] unused",
+     "help": "Not read by the EDF5 grenade code (vanilla 1.0 everywhere)."
+    },
+    {
+     "label": "Bounce",
+     "help": "Mode 1 only. On each bounce the velocity is mirrored off the surface and multiplied by this (0.5 = keeps half its speed). 0.001 or less = a different collision mode: the grenade sticks (Sticky Grenade uses 0). Vanilla 0.2 launchers, 0.5 hand grenades, 0.9 Splash, 1.0 Bound Grenade."
+    },
+    {
+     "label": "Smoke trail scale (?)",
+     "help": "Multiplies AmmoSize to give a size parameter of the smoke trail. Vanilla 0.05, or 0 on hand grenades. Only matters when [5] > 0. Exact visual effect not confirmed."
+    },
+    {
+     "label": "Smoke trail length",
+     "unit": "frames",
+     "help": "Lifetime of each smoke-trail puff (90-110% of this). 0 = no trail. Vanilla 0 hand grenades, 60 UM launchers/Stampede, 240 UM-J/vehicle grenades. Not a fuse (the fuse is AmmoAlive)."
+    },
+    {
+     "label": "Random fuse (optional)",
+     "unit": "frames",
+     "help": "Optional 7th value: adds a random 0 to this-1 frames to AmmoAlive per grenade, so a spread of grenades goes off at different times. Vanilla 30 (Begaruta spread grenade, DLC EDF4.1 tank cannon)."
+    }
+   ]
+  },
+  "AcidBullet01": {
+   "game": "EDF5",
+   "help": "Acid/liquid blob (Acid Gun line, High Cycle Reversers, some vehicle guns). EDF5.exe ctor 140136890, update 140137060, drawing 1401370D0, hit splash 1401B5850. None of these reads Ammo_CustomParameter: cp[0] is ignored in EDF5. The old 'Gravity' label is wrong for EDF5. To change how the stream arcs, use AmmoGravityFactor (vanilla 1.0) and AmmoSpeed.",
+   "items": [
+    {
+     "label": "[0] (unused)",
+     "help": "Not read by EDF5.exe; editing it changes nothing (not confirmed in game). Vanilla -0.004 (Acid Guns, Reversers) or -0.03 (Acid Shower, vehicle acid/puke guns). It may have been a gravity value in an older game."
+    }
+   ]
+  },
+  "RocketBullet01": {
+   "game": "EDF5",
+   "help": "Rockets and shells with a trail: Fencer mortars, Cascade, tank/vehicle cannons, Blood Storm sub-rockets. EDF5.exe ctor 1401727E0, per-frame 1401732E0. The whole cp is optional: with none the rocket uses mode 0, trails 40/120 and thrust 0.1. Gotcha: the collision size is AmmoSize x 0.25 (at least 0.01), times AmmoHitSizeAdjust.",
+   "items": [
+    {
+     "label": "Flight mode",
+     "help": "0 = rocket: no gravity (AmmoGravityFactor ignored); speeds up along its launch direction by [3] every frame (Cascade, tank main cannons, AI rocket launcher). 1 = shell: normal gravity from AmmoGravityFactor, [3] ignored (mortars, tank cannons, Blood Storm sub-rockets). 2 = like 0, plus a different explosion routine (fixed up direction, effect sized from radius/70 instead of /5) and one extra bullet flag; only the Super-Heavy Crusher Mortar uses it (visible effect not confirmed in game)."
+    },
+    {
+     "label": "Exhaust trail length",
+     "unit": "frames",
+     "help": "Lifetime of each exhaust-trail particle (90-110% of this). Always on. Vanilla 20 (mortars, cannons), 40 (Cascade), 180 (Super-Heavy Crusher)."
+    },
+    {
+     "label": "Smoke trail length",
+     "unit": "frames",
+     "help": "Lifetime of each smoke-trail puff (90-110% of this). 0 = no smoke trail. Vanilla 100; 30 Dispersal Mortar; 0 Big tank main cannon, Super-Heavy Crusher."
+    },
+    {
+     "label": "Thrust",
+     "unit": "m",
+     "help": "Modes 0 and 2 only: speed added per frame along the launch direction (m per frame, per frame; 0.1 adds 6 m/s every frame). 0 = constant speed, no gravity. Vanilla 0.1 Cascade and vehicle rocket cannons, 0.01 Big tank main cannon / Super-Heavy Crusher, 0 shells."
+    }
+   ]
+  },
+  "SolidExpBullet01": {
+   "game": "EDF5",
+   "help": "Sticky timed explosive round (Minion Buster line, Buster Shot). EDF5.exe ctor 140187EC0, update 140188B30, detonation 140188C00. The round sticks to whatever it hits (collision mode 3). Once stuck, it counts down [0] frames and then explodes with radius AmmoExplosion. Damage is split: the direct hit deals 20% of AmmoDamage and the explosion deals 80%. The blast is drawn at 3 × AmmoExplosion, in AmmoColor × [1]. Not confirmed: what happens to a round that never sticks before AmmoAlive runs out (the countdown only runs while stuck). Side effect: if cp has any value, the game clears damage-flag bit 1, which it normally sets for AmmoExplosion ≥ 3 m (effect unknown).",
+   "items": [
+    {
+     "label": "Fuse time",
+     "unit": "frames",
+     "help": "Frames from sticking to detonation. Default 60 (1 s) when cp is empty (Minion Buster, Burst, MK2). Vanilla 120 on Minion Buster MK3/MKX and Minion Blast. Can also be a 2-item list [min, max] for a random fuse per round: Buster Shot uses [60, 120]. A single value must be an integer; a float like 120.0 is read as a huge number, so the round never explodes. Values inside the list can be int or float."
+    },
+    {
+     "label": "Blast brightness",
+     "help": "Multiplies AmmoColor for the explosion flash/fireball effect. Visual only. Default 100 when left out (all Minion Busters). Buster Shot uses 10.0 for a dimmer blast. Int or float."
+    }
+   ]
+  },
+  "SolidBullet01": {
+   "game": "EDF5",
+   "help": "Plain solid round (rifles, shotguns, snipers, gatlings, AI guns; 170 vanilla weapons). Read from EDF5.exe (ctor 140185510, shared with SolidBullet01Rail and SolidPelletBullet01; per-frame update 140186330; impact effect 140185C60). All three values are optional and most weapons leave cp empty. Gotchas: [0] must be an integer and [1]/[2] must be floats, because the game reads the raw bits without converting. Give either 0-1 values or all 3: with exactly 2 values the game still reads a 3rd one from past the end of the list (a bug), so [2] gets a random value.",
+   "items": [
+    {
+     "label": "Bounce mode",
+     "help": "1 = the round bounces off walls and the ground instead of dying. Its velocity is mirrored off the surface with no speed loss, and gravity still pulls on it. It flies until AmmoAlive runs out or it hits a character. The game checks a per-surface property first; on a surface that fails the check the round dies as usual (which surfaces fail is not confirmed). Any other value does nothing: 0 is normal, and AIHEAVYCANNON01 uses 2, which no code reads. Vanilla 1: H88/HR89/HL90/HS99 Bound Gun, HX50 Bound Shotgun, 25mm/30mm Light Canister Cannon. Use an integer: a float 1.0 does not turn bouncing on."
+    },
+    {
+     "label": "Impact effect size",
+     "help": "Scales the sparks and dust drawn where the round hits (ground, buildings, or characters). Effect size = this × AmmoSize × 10 (× 5 on one surface type). Visual only. It does not change damage or hit size. Default 1 when left out. Vanilla: 1.0 on the Dexter Automatic Shotgun ZG/ZGXE and FGZ/FGZF Hand Gatling; everything else leaves it out. Use a float: an integer 1 is read as almost 0."
+    },
+    {
+     "label": "Impact dust opacity",
+     "help": "Multiplies the alpha (opacity) of the dust/debris puff and the surface hit effect on some surface types (from code; not confirmed in game). Default 1. Vanilla 0.25 on the Dexter shotguns and FGZ Hand Gatlings, so lots of pellets do not fill the screen with dust. Only read when cp has 2 or more values (see the class note about giving exactly 2)."
+    }
+   ]
+  },
+  "SolidPelletBullet01": {
+   "game": "EDF5",
+   "help": "Shotgun pellet: a SolidBullet01 that pierces for only its first few frames. EDF5.exe factory 140185420 → shared ctor 140185510, plus its own update 140186870 that counts down [0] and then turns piercing off. All vanilla pellets have AmmoIsPenetration 1. That flag only gives piercing at the start; after [0] frames a pellet stops at the next enemy it hits. Gotcha: the shared SolidBullet01 code also reads these values. So [0] is also the bounce mode (1 makes the pellets bounce as well), and an optional [1]/[2] work as SolidBullet01's impact effect size and dust opacity.",
+   "items": [
+    {
+     "label": "Piercing time",
+     "unit": "frames",
+     "help": "For about this many frames after firing, the pellet passes through enemies. Then its piercing flag is cleared and it stops at the next hit. Piercing range ≈ [0] × AmmoSpeed metres (D35-D110 Breacher: 12 × 3 = 36 m; Slaughter E20: 4 × 3 = 12 m; Slaughter EZ: 2 × 20 = 40 m). Does nothing if AmmoIsPenetration is 0, because the pellet never pierces. Vanilla 2 (Monsoon, Slaughter E22 TS/E23/EZ, MA Slade), 3 (KFF 71S), 4 (Slaughter E20-E22, SGN, Suppress Gun), 8 (Fracture, Lysander ZF), 12 (Breachers). Must be an integer. Avoid 1: the shared SolidBullet01 code reads 1 as 'bounce mode'."
+    },
+    {
+     "label": "Impact effect size",
+     "help": "Optional. Same as SolidBullet01 [1] (float, default 1). No vanilla pellet sets it."
+    },
+    {
+     "label": "Impact dust opacity",
+     "help": "Optional. Same as SolidBullet01 [2] (float, default 1). Give it together with [1]."
+    }
+   ]
+  },
+  "BombBullet01": {
+   "game": "EDF5",
+   "help": "Air Raider C bombs, Impulse mines, Robot Bombs and beetles. Read from EDF5.exe (ctor 14013C630, update 14013D9A0, explode state 14013E5F0, burst 14013E9C0). AmmoExplosion is the blast radius and, for proximity mines, also the detection radius. AmmoSize scales the model; the hit sphere is AmmoSize × AmmoHitSizeAdjust × 0.1 (bombs get a tiny hit radius). To make a proximity mine: [1] = 1, [6] = 1 and fill [7]; to make a remote bomb: [1] = 0, [6] = 0.",
+   "items": [
+    {
+     "label": "Movement type",
+     "help": "How the bomb moves and what it does when it touches things. 0 = sticks to whatever it hits (C bombs, Impulse mines, all Limpet guns). 1 = rolls along the ground and bounces off walls at AmmoSpeed (Patroller, Speed Star). 2 = bounces off floors, sticks to walls it hits head-on; bounce strength is [2] (Assault/Stag Beetle). 3 = Robot Bomb: drives toward its target with pathfinding at AmmoSpeed × 60 m/s, body size 2 × AmmoSize. Any other value acts like 3 without the pathfinding body."
+    },
+    {
+     "label": "Trigger",
+     "help": "What sets it off by itself. 0 = nothing; only the detonate signal from the weapon (C bombs, Limpets, Speed Star). 1 = proximity: an enemy inside the AmmoExplosion radius AND inside the [7] cone sets it off (Impulse, Patroller, Limpet Detector); with type 3 it only watches its own target. 2 = Robot Bomb: goes off when it touches its target, or when the target is within max(AmmoExplosion, AmmoSize) (vertical gap counts only 10%). With trigger 1/2 and type 3, losing the target makes the bomb fizzle after 60 frames with a visual-only blast (no damage; code path, not confirmed in game). The detonate signal is honoured with any trigger value once armed."
+    },
+    {
+     "label": "Bounce factor",
+     "help": "Only used by type 2. On a floor bounce the velocity is reflected and then multiplied by this. Assault Beetle 1.0 (keeps full speed), Stag Beetle 0 (stops dead). Vanilla 0 or -0.01 on every other bomb, where it does nothing."
+    },
+    {
+     "label": "Arming delay",
+     "unit": "frames",
+     "help": "Counts down after it is placed. Until it reaches 0 the bomb ignores the detonate signal and proximity checks, and the light stays in its unarmed state. At 0 it plays sound [8][1]. C20–CX 60, C70 300, Impulse 120, Limpet Detector 30, beetles 8, plain Limpets 0."
+    },
+    {
+     "label": "Detonation delay",
+     "unit": "frames",
+     "help": "Wait between being triggered and exploding (sound [8][2] plays at the trigger). For the weapon's detonate signal it is multiplied by a number sent with the signal, so a salvo goes off one after another; in vanilla this gives the C bomb / Limpet chain (C20 24, CX Special 8, Limpets 5, Limpet Chain Gun ZD 2). For proximity/robot triggers it is a single delay. Impulse 1–15, YDX 0."
+    },
+    {
+     "label": "Collision box centre",
+     "unit": "m",
+     "items": [
+      "X",
+      "Y",
+      "Z"
+     ],
+     "help": "Offset of the physics box centre from the bomb's origin, in its own axes; box size comes from the model times AmmoSize. C bombs [0, 0.1, 0.1], mines [0, 0.5, 0], Limpets [0, 0, 0.1]. An optional 4th value (default 1) scales the origin term; leave it out."
+    },
+    {
+     "label": "Blast type",
+     "help": "What happens when it goes off. 0 = normal explosion: AmmoDamage over AmmoExplosion radius. 1 = burst: no explosion of its own, fires [7] fragments instead (Impulse, Splendor, Patroller, Buster Bomb). 2 = Limpet Sniper: explosion tied to the object it is stuck to, plus a bright flash 2 × AmmoExplosion wide tinted by AmmoColor."
+    },
+    {
+     "label": "Burst / cone",
+     "items": [
+      "Cone [yaw half-angle, min elevation, max elevation] (rad)",
+      "Fragment count",
+      "Fragment life (frames)",
+      "Fragment speed (m/frame)",
+      "Fragment size",
+      "Fragment cp (SolidBullet01)"
+     ],
+     "help": "Only used with blast type 1. Fragments are SolidBullet01 shots fired in random directions inside the cone, in the bomb's own axes: yaw ±[0][0], elevation from [0][1] to [0][2] (positive = up). The proximity check (trigger 1) uses the same cone but with yaw ±0.8 × [0][0]. Fragment damage = the bomb's AmmoDamage each; fragments always pierce and have a fixed white-blue colour (AmmoColor is ignored). Range = life × speed: Impulse Y8 75 × 1 = 75 m, Y9 AA 100 × 3 = 300 m, Splendor 120 × 0.5 = 60 m. Cones: Impulse [0.3, 0, 0.2], anti-air [0.3, 0.7, 1.0], Splendor [3.14, -1.57, 1.57] (everywhere). With trigger 1 and blast 1 the game also draws guide lines showing the cone, AmmoExplosion long. Use [] when blast type is not 1."
+    },
+    {
+     "label": "Sounds",
+     "items": [
+      "Landed / stuck",
+      "Armed",
+      "Triggered",
+      "Bounce"
+     ],
+     "help": "Sound names or 0 for none. [0] when it sticks/lands, [1] when the arming delay ends (武器起動可能), [2] when triggered or when a robot bomb loses its target (敵探知), [3] on each bounce (types 1 and 2)."
+    }
+   ]
+  },
+  "BombBullet02": {
+   "game": "EDF5",
+   "help": "Wing Diver Limpet guns. Same code and cp as BombBullet01 (ctor 140140160 calls BombBullet01's 14013C630) plus a glowing trail drawn from AmmoColor, its width set from AmmoSpeed. AmmoExplosion is the blast radius and the detection radius for Limpet Detector. Limpet Splendor/Buster Bomb use blast type 1 with a full-sphere cone; Limpet Sniper uses blast type 2.",
+   "items": [
+    {
+     "label": "Movement type",
+     "help": "How the bomb moves and what it does when it touches things. 0 = sticks to whatever it hits (C bombs, Impulse mines, all Limpet guns). 1 = rolls along the ground and bounces off walls at AmmoSpeed (Patroller, Speed Star). 2 = bounces off floors, sticks to walls it hits head-on; bounce strength is [2] (Assault/Stag Beetle). 3 = Robot Bomb: drives toward its target with pathfinding at AmmoSpeed × 60 m/s, body size 2 × AmmoSize. Any other value acts like 3 without the pathfinding body."
+    },
+    {
+     "label": "Trigger",
+     "help": "What sets it off by itself. 0 = nothing; only the detonate signal from the weapon (C bombs, Limpets, Speed Star). 1 = proximity: an enemy inside the AmmoExplosion radius AND inside the [7] cone sets it off (Impulse, Patroller, Limpet Detector); with type 3 it only watches its own target. 2 = Robot Bomb: goes off when it touches its target, or when the target is within max(AmmoExplosion, AmmoSize) (vertical gap counts only 10%). With trigger 1/2 and type 3, losing the target makes the bomb fizzle after 60 frames with a visual-only blast (no damage; code path, not confirmed in game). The detonate signal is honoured with any trigger value once armed."
+    },
+    {
+     "label": "Bounce factor",
+     "help": "Only used by type 2. On a floor bounce the velocity is reflected and then multiplied by this. Assault Beetle 1.0 (keeps full speed), Stag Beetle 0 (stops dead). Vanilla 0 or -0.01 on every other bomb, where it does nothing."
+    },
+    {
+     "label": "Arming delay",
+     "unit": "frames",
+     "help": "Counts down after it is placed. Until it reaches 0 the bomb ignores the detonate signal and proximity checks, and the light stays in its unarmed state. At 0 it plays sound [8][1]. C20–CX 60, C70 300, Impulse 120, Limpet Detector 30, beetles 8, plain Limpets 0."
+    },
+    {
+     "label": "Detonation delay",
+     "unit": "frames",
+     "help": "Wait between being triggered and exploding (sound [8][2] plays at the trigger). For the weapon's detonate signal it is multiplied by a number sent with the signal, so a salvo goes off one after another; in vanilla this gives the C bomb / Limpet chain (C20 24, CX Special 8, Limpets 5, Limpet Chain Gun ZD 2). For proximity/robot triggers it is a single delay. Impulse 1–15, YDX 0."
+    },
+    {
+     "label": "Collision box centre",
+     "unit": "m",
+     "items": [
+      "X",
+      "Y",
+      "Z"
+     ],
+     "help": "Offset of the physics box centre from the bomb's origin, in its own axes; box size comes from the model times AmmoSize. C bombs [0, 0.1, 0.1], mines [0, 0.5, 0], Limpets [0, 0, 0.1]. An optional 4th value (default 1) scales the origin term; leave it out."
+    },
+    {
+     "label": "Blast type",
+     "help": "What happens when it goes off. 0 = normal explosion: AmmoDamage over AmmoExplosion radius. 1 = burst: no explosion of its own, fires [7] fragments instead (Impulse, Splendor, Patroller, Buster Bomb). 2 = Limpet Sniper: explosion tied to the object it is stuck to, plus a bright flash 2 × AmmoExplosion wide tinted by AmmoColor."
+    },
+    {
+     "label": "Burst / cone",
+     "items": [
+      "Cone [yaw half-angle, min elevation, max elevation] (rad)",
+      "Fragment count",
+      "Fragment life (frames)",
+      "Fragment speed (m/frame)",
+      "Fragment size",
+      "Fragment cp (SolidBullet01)"
+     ],
+     "help": "Only used with blast type 1. Fragments are SolidBullet01 shots fired in random directions inside the cone, in the bomb's own axes: yaw ±[0][0], elevation from [0][1] to [0][2] (positive = up). The proximity check (trigger 1) uses the same cone but with yaw ±0.8 × [0][0]. Fragment damage = the bomb's AmmoDamage each; fragments always pierce and have a fixed white-blue colour (AmmoColor is ignored). Range = life × speed: Impulse Y8 75 × 1 = 75 m, Y9 AA 100 × 3 = 300 m, Splendor 120 × 0.5 = 60 m. Cones: Impulse [0.3, 0, 0.2], anti-air [0.3, 0.7, 1.0], Splendor [3.14, -1.57, 1.57] (everywhere). With trigger 1 and blast 1 the game also draws guide lines showing the cone, AmmoExplosion long. Use [] when blast type is not 1."
+    },
+    {
+     "label": "Sounds",
+     "items": [
+      "Landed / stuck",
+      "Armed",
+      "Triggered",
+      "Bounce"
+     ],
+     "help": "Sound names or 0 for none. [0] when it sticks/lands, [1] when the arming delay ends (武器起動可能), [2] when triggered or when a robot bomb loses its target (敵探知), [3] on each bounce (types 1 and 2)."
+    }
+   ]
+  },
+  "FlameBullet02": {
+   "game": "EDF5",
+   "help": "Read from EDF5.exe (init 14014E9B0, per-frame update 14014F610). A flamethrower fires one of these sprites per shot. Each one starts at AmmoSize, moves AmmoSpeed m per frame, and lives AmmoAlive frames. It grows by [1] every frame and fades from AmmoColor to [4]. A steady stream needs the sprites to overlap: the gap between two sprites is AmmoSpeed × FireInterval, so faster flames need a bigger [1] (vanilla uses about AmmoSpeed ÷ 10) or a larger AmmoSize. The hit radius is the current size × AmmoHitSizeAdjust, so it grows with [1] too. Lower AmmoHitSizeAdjust to keep a big-looking flame from hitting a wide area.",
+   "items": [
+    {
+     "label": "Mode / texture",
+     "help": "0 = flame (火炎_01), 1 = flame 2 (火炎_02), 2 or 3 = smoke (煙_01), 4 = acid (蟻酸_01, drawn differently). Modes 0 and 1 also clear the bullet's hit record each frame. Vanilla: 0 for fire weapons, 2 for the Reverser line (heals)."
+    },
+    {
+     "label": "Growth per frame",
+     "unit": "m",
+     "help": "Added to the sprite's size every frame; the hit radius grows with it. Final size = AmmoSize + [1] × AmmoAlive. Vanilla is about AmmoSpeed ÷ 10 (Flamethrower α 0.6 → 0.06, Flame Cannon 1.4 → 0.12, Hell Flame Revolver 4.8 → 0.6); FZ-GUN flames grow faster (0.12–0.48 at speed 0.5–2). Too small for the speed gives separate puffs instead of a stream."
+    },
+    {
+     "label": "Speed kept per frame",
+     "help": "Multiplies the sprite's velocity and spin every frame (drag). 1 = no slowdown; 0.95 loses 5% per frame, so the flame slows down and bunches up near its end. Vanilla 0.9–1."
+    },
+    {
+     "label": "Hit every frame",
+     "help": "1 = each sprite can damage the same enemy again every frame it overlaps it (continuous burning); 0 = each sprite hits a given enemy once. 2 = like 1 and also sets one more bullet flag (unknown effect; no vanilla weapon uses it). Vanilla 1: Ranger flamethrowers, Flame/Magma Cannon, AI flamethrower, Incinerator; 0: Flame Revolvers, Burner, Reversers, vehicle flame guns, napalm fire."
+    },
+    {
+     "label": "End colour",
+     "help": "RGBA the sprite fades to over its lifetime, starting from AmmoColor. Values below 0 just reach 0 sooner. [-0.2, -1, -1, 0] from AmmoColor [10, 10, 10, 1] goes white-hot → orange-red → gone; [-1, -1, -0.2, 0] gives the blue Magma Cannon / FZ-GUN flame."
+    },
+    {
+     "label": "Spin (optional)",
+     "help": "Optional 6th value: each sprite spins at a random speed between −x and +x radians per frame, from a random start angle. Default 0.05 when the value is left out (no vanilla weapon sets it)."
+    }
+   ]
+  },
+  "BarrierBullet01": {
+   "game": "EDF5",
+   "help": "Air Raider bunkers, shelters and walls. Read from EDF5.exe (ctor 1401373D0). The barrier is a wall bent along an arc, built from one flat panel every 0.0872 rad (5°), so a full ring has 72 panels. Wall HP = AmmoDamage, life = AmmoAlive frames, tint = AmmoColor. Each panel reaches 2 m below its base so it sits in the ground.",
+   "items": [
+    {
+     "label": "Arc",
+     "help": "Angle the wall covers, in radians, centred on the facing direction (starts at -arc/2). 2.4 ≈ 137° (Electromagnetic/AA Bunker), 3.14 = half ring, 6.28 = full ring (Personal Shelter, Electromagnetic Wall). More arc = more panels."
+    },
+    {
+     "label": "Radius",
+     "unit": "m",
+     "help": "Distance from the centre to the wall before scaling. 0.75 (Personal Shelter) to 50 (Borderline, Electromagnetic Wall)."
+    },
+    {
+     "label": "Height",
+     "unit": "m",
+     "help": "Wall height, multiplied by scale Y. 3–50."
+    },
+    {
+     "label": "Scale",
+     "items": [
+      "X",
+      "Y",
+      "Z"
+     ],
+     "help": "Multiplies the arc's sideways (X) and forward (Z) radius and the height (Y). Z below 1 flattens the arc into a wide shallow curve (0.5 on bunkers, 0.25 Borderline); a negative Z flips it backwards and stretches it (Electromagnetic Prison -10 turns radius 20 into a 200 m-deep corridor)."
+    },
+    {
+     "label": "Offset",
+     "unit": "m",
+     "items": [
+      "X",
+      "Y",
+      "Z"
+     ],
+     "help": "Moves the whole wall in the placer's axes (Z = forward). Vanilla 0, 1, 10, 20, or 220 (Prison, which pairs it with scale Z -10)."
+    }
+   ]
+  },
+  "DecoyBullet01": {
+   "game": "EDF5",
+   "help": "Air Raider decoys and Pure Decoy Launchers. Read from EDF5.exe (ctor 14014B940, update 14014BE30, deploy 14014C1B0, screen object 140149060). The thrown core sticks where it lands, then deploys a decoy screen with HP = AmmoDamage that lasts AmmoAlive frames. AmmoExplosion is not used.",
+   "items": [
+    {
+     "label": "Auto deploy",
+     "help": "0 = the screen deploys on the weapon's detonate signal, like a C bomb (Decoy [Green]/[Blue]/...). 1 = deploys as soon as the core lands (Pure Decoy Launchers)."
+    },
+    {
+     "label": "Arming delay",
+     "unit": "frames",
+     "help": "Countdown after placing; the detonate signal is ignored until it reaches 0. Vanilla 60."
+    },
+    {
+     "label": "Deploy chain delay",
+     "unit": "frames",
+     "help": "On the detonate signal the screen waits this × a number sent with the signal, so several decoys deploy one after another (same scheme as C bombs). Vanilla 32."
+    },
+    {
+     "label": "Core model",
+     "help": "Model list [[rab, mdb]] for the thrown core. If this is not a list (vanilla 0 on player decoys) the weapon's AmmoModel is used. The bone named 'main' is looked up in it."
+    },
+    {
+     "label": "Screen model",
+     "help": "Model set for the deployed screen: [[rab, mdb], cas (animation), embedded data, optional extra block]. Pure decoys add [[24, 32, 8], box min, box max] as a 4th entry (not decoded)."
+    },
+    {
+     "label": "Screen physics",
+     "help": "[shkt path, embedded data]: Havok collision for the screen."
+    },
+    {
+     "label": "Extra data (optional)",
+     "help": "Only read if present. Pure decoys: four embedded data blocks. Use not traced."
+    },
+    {
+     "label": "Voice groups (optional)",
+     "help": "Only read if present. Four lists of voice cue names; the screen picks a random line from a group when an event happens, with a 120-frame cooldown. Which event is which group was not traced. Pure decoys use the idol PD07_* lines."
+    }
+   ]
+  },
+  "SupportUnitBullet01": {
+   "game": "EDF5",
+   "help": "Air Raider support units and support guns (Life Vendor, Guard/Power Post, Assist Guns). Read from EDF5.exe (ctor 14018E7D0, per-object effect 140190420). The unit sits where it lands and, every frame for AmmoAlive frames, applies its effect to everything within AmmoExplosion metres that still has HP. The amount is AmmoDamage: heal = AmmoDamage HP per frame (× 60 per second; Life Vendor 0.08 → 4.8 HP/s, Life Spout Gun ZM 12/frame for 600 frames); Guard = damage taken × (1 − AmmoDamage), floor 0 (0.2 → 80%); Power = damage dealt × (1 + AmmoDamage) (0.5 → 150%). Overlapping Guard/Power units do not stack; the strongest one wins. Assist guns fire the unit as a shot (AmmoSpeed 10) with a short life and small radius (4 m).",
+   "items": [
+    {
+     "label": "Unit type",
+     "help": "0 = heal HP (Life Vendor / Life Spout Gun, green); 1 = refill a second gauge (object+0x20C, capped at +0x208; the effect visual shows only on Wing Divers, so most likely Wing Diver energy; only unnamed vanilla weapons EWEAPON189–197 use it); 2 = Guard (damage-taken multiplier); 3 = Power (damage-dealt multiplier). Type 0 checks every object in range regardless of team (except ones flagged as not healable); types 1–3 use a list filtered by the bullet team (presumably the firer's side). Whether enemies really get healed was not confirmed in game."
+    },
+    {
+     "label": "Effect visual offset",
+     "unit": "m",
+     "items": [
+      "X",
+      "Y",
+      "Z"
+     ],
+     "help": "Where the area visual is drawn, in the unit's own axes. Visual only: the effect area itself is centred on the unit. Posts [0, 1, 0], guns [0, 0, 0]."
+    }
+   ]
+  },
+  "ShockWaveBullet01": {
+   "game": "EDF5",
+   "help": "Fencer hammer / blade / roller shock wave. EDF5.exe ctor 140177660, update 140178FB0, draw 140178F40. Both values are read with no size check: Force Blade-family weapons ship an empty list and the game reads whatever data follows, so always give both values in your own weapons.",
+   "items": [
+    {
+     "label": "Visual style",
+     "help": "0 = one trail (Quake Haken), 1 = two trails (Vibro/Vulcan Hammers, Force Ax), 2 = two trails with fainter trail alpha (0.25 vs 0.5), a much smaller and dimmer hit flash (size ×0.5 instead of ×3, colour ×0.1) and tighter particle placement (Vibro Roller, made for rapid multi-hits). Visual only; damage and hit area do not change."
+    },
+    {
+     "label": "Linger",
+     "unit": "frames",
+     "help": "After the wave's life ends, the object stays this many frames (minimum 3) so the trails can fade, then is removed once its trail buffers are empty. Vanilla 30. Do not use negative values: the minimum check is unsigned, so a negative number becomes huge and the object never gets removed."
+    }
+   ]
+  },
+  "TargetMarkerBullet01": {
+   "game": "EDF5",
+   "help": "Air Raider Guide Beacon guns. Read from EDF5.exe (ctor 140192600). The shot sticks where it hits and registers a beacon (marker manager); allied homing weapons can then lock onto the beacon. The values below are copied into that beacon.",
+   "items": [
+    {
+     "label": "Lock-on speed ×",
+     "help": "Lock progress per frame of a weapon locking the beacon = its own lock speed × this (code at 1403914D2). Vanilla 1.0 (Guide Beacon) to 2.0 (Power Beacon)."
+    },
+    {
+     "label": "Lock-on range ×",
+     "help": "A weapon can lock the beacon if it is within the weapon's lock range × this (code at 1401363B0). Vanilla 1.5–4.0."
+    },
+    {
+     "label": "Usable by all (?)",
+     "help": "Stored as a yes/no flag (non-zero = yes). When 0, the beacon is only offered to weapons whose owner list contains the beacon's owner (likely only the firer's own weapons; not confirmed in game). Vanilla always 1."
+    }
+   ]
+  },
+  "ShieldBashBullet01": {
+   "game": "EDF5",
+   "help": "Fencer shield reflect field. EDF5.exe ctor 140176D20, update 140177160, per-bullet callback 140177200. A sphere of radius AmmoSize (no AmmoHitSizeAdjust) moves forward AmmoSpeed m per frame for AmmoAlive frames. Every enemy bullet that enters it once is turned back, gets the shield's push added, and is switched to the shield user's team (it can now hurt enemies). Vanilla: AmmoSpeed 4, AmmoAlive 8, AmmoSize 5 (Ion Mirror), 10 (Deflection), 15 (Tower Shield).",
+   "items": [
+    {
+     "label": "Unused",
+     "help": "Not read by this class's code (ctor only reads [1]). Always 0 in vanilla."
+    },
+    {
+     "label": "Reflect push",
+     "help": "Fraction of the field's own velocity (forward × AmmoSpeed) added to every reflected bullet, on top of its reversed velocity. Higher = reflected shots fly back faster and straighter along the shield's facing. Vanilla 0.5; Ion Mirror shields 0.25. The old label 'stance speed' is not what this class does with it."
+    }
+   ]
+  },
+  "PileBunkerBullet01": {
+   "game": "EDF5",
+   "help": "Fencer spear/pile bunker hit. EDF5.exe ctor 14016A0B0, hit handler 14016B160. The bullet is a short, fast invisible shot: reach ≈ AmmoSpeed × AmmoAlive m (Blasthole Spear 8 × 5 = 40 m, Spine Driver 16 × 4). Each object is hit at most once per shot (the bullet keeps a set of objects already hit), so AmmoIsPenetration only decides whether it carries on to further enemies. The only class parameter is the hit sound.",
+   "items": [
+    {
+     "ref": "sound",
+     "help": "Sound played at the hit point the first time this shot hits a given enemy or object (terrain hits use the generic bullet sound instead). Vanilla: weapon_Common_hitSound_stab for spears, weapon_Common_hitSound_palm for Jackhammers/Spine Drivers. The value is read by the shared sound reader 14047D880: [0] 0/1/2 sets two flags (1 or 2 = flag A, 2 = flag B, effect not traced), [1] cue name, [2] and [3] are passed to the player as the two playback floats, [4] and [5] go to fields whose defaults are 1 and 1000 (likely min/max hearing distance; not confirmed)."
+    }
+   ]
+  },
+  "SolidBullet01Rail": {
+   "game": "EDF5",
+   "help": "Tank cannon variant of SolidBullet01 (EDF5.exe factory 140185330 → shared ctor 140185510, same update and drawing). Its cp works exactly like SolidBullet01 ([0] bounce mode, [1] impact effect size, [2] impact dust opacity), and all 9 vanilla users (tank cannons, V_*) leave it empty. The only difference: it sets damage-flag bits 1|2 on its hits. The game normally sets these flags itself only for bullets with AmmoExplosion ≥ 3 m (bit 2 when > 0, bit 1 when ≥ 3). So a Rail shell hits like a big explosion while dealing plain point damage. This is probably what lets tank shells knock down buildings (not confirmed in game). Vanilla Rail rounds all pierce (AmmoIsPenetration 1) with AmmoExplosion 0.",
+   "items": [
+    {
+     "label": "Bounce mode",
+     "help": "Same as SolidBullet01 [0]: 1 = bounces off surfaces. Unused in vanilla."
+    },
+    {
+     "label": "Impact effect size",
+     "help": "Same as SolidBullet01 [1]: float, scales the hit sparks/dust (× AmmoSize × 10). Default 1."
+    },
+    {
+     "label": "Impact dust opacity",
+     "help": "Same as SolidBullet01 [2]: float, alpha of the impact dust. Default 1. Give 3 values or fewer than 2."
+    }
+   ]
+  },
+  "NeedleBullet01": {
+   "game": "EDF5",
+   "help": "Needle round (HWEAPON104/109/113/117, unnamed Fencer weapons). EDF5.exe ctor 140168F00, update 140169580, drawing 140169A60, texture 針.dds. The round always pierces unless AmmoExplosion > 0, whatever AmmoIsPenetration says. After it dies, the object lingers up to 300 more frames (from code; purpose not confirmed). Gotcha: the game reads [0] without checking that the list has a value, so always give one.",
+   "items": [
+    {
+     "label": "Draw style",
+     "help": "How the needle is drawn; does not affect damage or flight. 0 = two crossed textured quads (針.dds), as wide as AmmoSize. 1 = a second draw path through another renderer call (all vanilla needles). Any other value = the needle is not drawn at all. Visible look of 0 vs 1 not confirmed in game. Integer."
+    }
+   ]
+  },
+  "LaserBullet02": {
+   "game": "EDF5",
+   "help": "Read from EDF5.exe (ctor 140156FF0, per-frame update 140157B50, draw 140157AB0). Laser bolt for the Blazer, AI soldier laser rifles and the nested beams of Bulge Laser / Spritefall. Drawn as a glowing line from its tail to its head (Particle3_k.dds) that fades out over AmmoAlive. On a hit it stores the hit point and throws 40 sparks there (or an explosion effect if the bullet has an explosion). Only one cp value.",
+   "items": [
+    {
+     "label": "Mode",
+     "help": "0 = beam: the tail stays where it was fired, so the line stretches from the muzzle to the head (Blazer, AI laser rifle 02, Bulge Laser, Spritefall). 1 = moving bolt: the tail follows the head (at 30% speed until the bolt is AmmoSpeed × 30 m long, then full speed), the bullet is removed when the tail passes the head, and while it touches a target it throws 4 sparks every frame instead of 40 once (AI laser rifle 01). 2 = like 0 but always sparks, also changes collision settings (same value sticky bombs use) and, when it expires after a hit, plays the hit sound and a burst effect sized AmmoExplosion/70 at the hit point (no vanilla weapon; effect not confirmed in game). 3 = like 0 but the beam is drawn at 1/10 width."
+    }
+   ]
+  },
+  "SpiderStringBullet02": {
+   "game": "EDF5",
+   "help": "Spider-thread shot (rope of 10 points with gravity and 0.99 drag per frame, sticks to what it hits). Only used by the unused REMOVEWEAPON001-008 files. EDF5.exe ctor 14018DF30 (base 1401894B0), update 14018E580 → 140189C20.",
+   "items": [
+    {
+     "label": "Strand scatter",
+     "help": "Optional; default 0.5 when left out. Each of the 10 rope points starts moving at half the bullet's velocity plus a random push of AmmoSpeed × [0] m per frame in a random direction, so larger values make a looser, wider thread. Vanilla 0.1 for the multi-thread spreads, 0.025 for the single-thread shots (REMOVEWEAPON002/006). Mostly visual; effect on hitting not confirmed in game."
+    }
+   ]
+  }
+ },
+ "accessory": {
+  "_readme": "Support equipment (xgs_scene_object_class Weapon_Accessory): custom_parameter = [[[id, value], ...]]. The game keeps every pair and code asks for ids it knows (EDF5.exe 307400 float / 3072F0 int, values from all equipped items combined). Keys here are effect ids. fmt: mul = multiplier (1.25 = +25%), pct = shown as a percent of normal (0.5 = 50%), flag = 1 on, count = whole number, rad = angle in radians, regen = fraction of max HP per second, vec3 = list of 3 multipliers. '(?)' = meaning guessed from item text, not confirmed in the exe. 'patch' = needs that Mods\\Patches file to do anything. text / tfmt = menu stat line the editor can write (plus = +25%, minus = 1-value as %, pct = value as %, pct2 = value×2 as %, yes / no = flag, count, deg = +degrees (×2, both sides), regen = % per sec).",
+  "0": {
+   "class": "Ranger",
+   "label": "Ally heal from health pickups",
+   "fmt": "mul",
+   "default": 1.25,
+   "type": "float",
+   "help": "Health items you pick up heal AI allies under your command by this much more (Relief Assistance Equipment). Read at EDF5.exe+30955F, passed to the pickup heal (2DBF40).",
+   "text": "Ally Amount Healed (Heal Items Obtained)",
+   "tfmt": "plus"
+  },
+  "1": {
+   "class": "Ranger",
+   "label": "Item pickup range",
+   "fmt": "mul",
+   "default": 2.0,
+   "type": "float",
+   "help": "Item acquisition range multiplier (Probe). Text shows it as +(value-1)×100%. Read at EDF5.exe+309574.",
+   "text": "Item Acquisition Range",
+   "tfmt": "plus"
+  },
+  "2": {
+   "class": "Ranger/Fencer",
+   "label": "Slowdown when hit",
+   "fmt": "pct",
+   "default": 0.5,
+   "type": "float",
+   "help": "How much of the normal hit slowdown you still get: 1 = full slowdown (no item), 0.5 = half (Liquid Armor), 0 = none (Perfect Liquid Armor). Lower is better. Game math (EDF5.exe 30A500): speed = 1 + value × (hit speed − 1). The first equipped item with this effect counts.",
+   "text": "Speed Reduction (Being Hit)",
+   "tfmt": "pct"
+  },
+  "3": {
+   "class": "Fencer",
+   "label": "Shield durability",
+   "fmt": "mul",
+   "default": 2.0,
+   "type": "float",
+   "help": "Shield durability multiplier (Shield Protection Armor). (?) reader not found in the exe yet.",
+   "text": "Shield Durability",
+   "tfmt": "pct"
+  },
+  "4": {
+   "class": "Fencer",
+   "label": "Shield consumption (blocking)",
+   "fmt": "pct",
+   "default": 1.8,
+   "type": "float",
+   "help": "Shield durability used when blocking, share of normal (Barricade System). (?)",
+   "text": "Shield Consumption",
+   "tfmt": "pct"
+  },
+  "5": {
+   "class": "Fencer",
+   "label": "Shield consumption (deflect)",
+   "fmt": "pct",
+   "default": 0.65,
+   "type": "float",
+   "help": "Shield durability used, share of normal (Deflect Cell). (?) blocking vs deflect split guessed.",
+   "text": "Shield Consumption",
+   "tfmt": "pct"
+  },
+  "6": {
+   "class": "Fencer",
+   "label": "Damage taken while shielding",
+   "fmt": "pct",
+   "default": 0.8,
+   "type": "float",
+   "help": "Damage that gets through the shield, share of normal (0.8 = 20% reduction).",
+   "text": "Damage Reduction Rate",
+   "tfmt": "minus"
+  },
+  "7": {
+   "class": "Fencer",
+   "label": "Knockback while shielding",
+   "fmt": "pct",
+   "default": 0.75,
+   "type": "float",
+   "help": "Knockback when blocking, share of normal (0.75 = 25% reduction).",
+   "text": "Knockback Reduction Rate",
+   "tfmt": "minus"
+  },
+  "8": {
+   "class": "Fencer",
+   "label": "Barricade mode",
+   "fmt": "flag",
+   "default": 1,
+   "type": "int",
+   "help": "Set on Barricade System items. (?) exact effect unknown; reader not found yet."
+  },
+  "9": {
+   "class": "Fencer",
+   "label": "Recoil",
+   "fmt": "pct",
+   "default": 0.6,
+   "type": "float",
+   "help": "Weapon recoil, share of normal (0.6 = 40% reduction, Muzzle Stabilizer).",
+   "text": "Recoil Reduction",
+   "tfmt": "minus"
+  },
+  "10": {
+   "class": "Fencer",
+   "label": "Weight impact on turning",
+   "fmt": "removed",
+   "default": 0.5,
+   "type": "float",
+   "help": "Removes this share of the turning slowdown from your held weapon's weight (0 = none removed, 1 = none left). EDF5.exe 308E6D: same formula as id 11, for turning. The menu shows 1 - v. Highest value among equipped items counts.",
+   "text": "Eqpt Weight Impact on Rotational inertia",
+   "tfmt": "minus"
+  },
+  "11": {
+   "class": "Fencer",
+   "label": "Weight impact on speed",
+   "fmt": "removed",
+   "default": 0.5,
+   "type": "float",
+   "help": "Removes this share of the slowdown your held weapon's weight causes (0 = none removed, 1 = no slowdown). EDF5.exe 308E41: speed = w + v x (1 - w), w = the weapon's own speed factor; then clamped to 25%-100%. The menu shows 1 - v (0.75 -> 'Eqpt Weight Impact on Speed 25%'). Highest value among equipped items counts.",
+   "text": "Eqpt Weight Impact on Speed",
+   "tfmt": "minus"
+  },
+  "12": {
+   "class": "Ranger",
+   "label": "Multi lock-on",
+   "fmt": "flag",
+   "default": 1,
+   "type": "int",
+   "help": "Lets guided weapons lock several targets (Multiple Lock-on Device). Read at EDF5.exe+30492B."
+  },
+  "13": {
+   "class": "Ranger",
+   "label": "Lock-on speed",
+   "fmt": "mul",
+   "default": 1.5,
+   "type": "float",
+   "help": "Lock-on speed multiplier (Radar Support System).",
+   "text": "Lock-on Speed",
+   "tfmt": "plus"
+  },
+  "14": {
+   "class": "Ranger",
+   "label": "No knockdown from blasts",
+   "fmt": "flag",
+   "default": 1,
+   "type": "int",
+   "help": "You are not knocked down by explosion blast waves (Explosion-proof Suit). (?) reader not found yet.",
+   "text": "Knocked Down by Blast Wave",
+   "tfmt": "no"
+  },
+  "15": {
+   "class": "Shared",
+   "label": "Walking speed",
+   "fmt": "mul",
+   "default": 1.15,
+   "type": "float",
+   "help": "Walking speed multiplier. Note: vanilla text shows less than the value for some items (1.15 → \"110%\").",
+   "text": "Walking Speed",
+   "tfmt": "pct"
+  },
+  "16": {
+   "class": "Ranger",
+   "label": "Lock-on range",
+   "fmt": "mul",
+   "default": 1.25,
+   "type": "float",
+   "help": "Lock-on range multiplier (Radar Support System).",
+   "text": "Lock-on Range",
+   "tfmt": "plus"
+  },
+  "17": {
+   "class": "Fencer",
+   "label": "Shield defense angle",
+   "fmt": "rad",
+   "default": 0.175,
+   "type": "float",
+   "help": "Extra shield coverage angle in radians (0.175 rad shows as \"+20 degrees\").",
+   "text": "Shield Defense Angle",
+   "tfmt": "deg"
+  },
+  "100": {
+   "class": "Ranger",
+   "label": "Dash speed",
+   "fmt": "mul",
+   "default": 1.2,
+   "type": "float",
+   "help": "Dash (roll/sprint) speed multiplier.",
+   "text": "Dash Speed",
+   "tfmt": "pct"
+  },
+  "101": {
+   "class": "Ranger",
+   "label": "Dash turning speed",
+   "fmt": "mul",
+   "default": 1.25,
+   "type": "float",
+   "help": "Swirl (turning) speed during dash multiplier.",
+   "text": "Swirl Speed During Dash",
+   "tfmt": "pct"
+  },
+  "102": {
+   "class": "Ranger",
+   "label": "Dash acceleration",
+   "fmt": "mul",
+   "default": 2.0,
+   "type": "float",
+   "help": "Dash acceleration multiplier.",
+   "text": "Dash Acceleration",
+   "tfmt": "pct"
+  },
+  "103": {
+   "class": "Ranger",
+   "label": "Break obstacles while dashing",
+   "fmt": "flag",
+   "default": 1,
+   "type": "int",
+   "help": "Dashing destroys small obstacles (Solid Protector). Read at EDF5.exe+2E0864.",
+   "text": "Obstacle Destruction During Dash",
+   "tfmt": "yes"
+  },
+  "104": {
+   "class": "Ranger",
+   "label": "Slowdown when hit while dashing",
+   "fmt": "pct",
+   "default": 0.5,
+   "type": "float",
+   "help": "How much of the normal slowdown you still get when hit during a dash: 1 = full (no item), 0.5 = half, 0 = none. Lower is better. Same math as effect 2 (EDF5.exe 2DFF10). Vanilla menu text never shows it.",
+   "text": "Speed Reduction During Dash (Being Hit)",
+   "tfmt": "pct"
+  },
+  "200": {
+   "class": "Wing Diver",
+   "label": "Boost speed (vector)",
+   "fmt": "vec3",
+   "default": [
+    1.0,
+    1.25,
+    1.0
+   ],
+   "type": "vec3",
+   "help": "Boost speed multipliers, 3 numbers (Turbo Core: middle 1.25). Axis order guessed. EDF5.exe 2F8450 stores it unchanged."
+  },
+  "201": {
+   "class": "Wing Diver",
+   "label": "Boost energy cost",
+   "fmt": "mul",
+   "default": 1.05,
+   "type": "float",
+   "help": "Multiplies the energy each boost costs. Boost cost = core energy ([0], ★5 value) × 0.03 × this. Jet Core 2.0, Sky-High Core 0.6. (EDF5.exe 2F8450, matches the menu text)"
+  },
+  "202": {
+   "class": "Wing Diver",
+   "label": "Flying speed",
+   "fmt": "mul",
+   "default": 1.25,
+   "type": "float",
+   "help": "Flight speed multiplier, shown as \"Flying Speed +N%\" (Bird Core 1.25, Loading Core 0.9). Game uses 0.4 × this.",
+   "text": "Flying Speed",
+   "tfmt": "plus"
+  },
+  "203": {
+   "class": "Wing Diver",
+   "label": "Flight ascent/ability (?)",
+   "fmt": "mul",
+   "default": 0.4,
+   "type": "float",
+   "help": "(?) Game uses 0.01 × this. Big Core 0.4 = \"flying ability greatly reduced\". Ascent vs. acceleration not yet told apart from 204."
+  },
+  "204": {
+   "class": "Wing Diver",
+   "label": "Flight ascent/accel (?)",
+   "fmt": "mul",
+   "default": 1.25,
+   "type": "float",
+   "help": "(?) Game uses 0.007 × this. Bird Core 1.25, Big Core 0.5. Ascent vs. acceleration not yet told apart from 203."
+  },
+  "205": {
+   "class": "Wing Diver",
+   "label": "Flight energy cost",
+   "fmt": "mul",
+   "default": 1.25,
+   "type": "float",
+   "help": "Multiplies flight energy use. Flight cost per sec = core energy ([0], ★5 value) × 0.15 × this. Bird Core 1.25. (EDF5.exe 2F8450, matches the menu text)"
+  },
+  "206": {
+   "class": "Wing Diver",
+   "label": "Weapon charge speed",
+   "fmt": "mul",
+   "default": 1.2,
+   "type": "float",
+   "help": "Weapon charge speed multiplier (Rush Core +20%).",
+   "text": "Weapon Charge Speed",
+   "tfmt": "plus"
+  },
+  "207": {
+   "class": "Wing Diver",
+   "label": "(?) unknown core effect",
+   "fmt": "mul",
+   "default": 1.0,
+   "type": "float",
+   "help": "Not used by any vanilla item."
+  },
+  "208": {
+   "class": "Wing Diver",
+   "label": "Energy charge speed",
+   "fmt": "mul",
+   "default": 1.1,
+   "type": "float",
+   "help": "Multiplies normal recharge. Charge per sec = core energy ([0], ★5 value) × 0.06 × this. Reverse Core 1.1, Loading Core 0.8. (EDF5.exe 2F8450, matches the menu text)"
+  },
+  "209": {
+   "class": "Wing Diver",
+   "label": "Emergency charge speed",
+   "fmt": "mul",
+   "default": 1.35,
+   "type": "float",
+   "help": "Multiplies emergency (overheat) recharge. Emergency charge per sec = max energy (with stars) × 0.12 × this. Reverse Core 1.35. (EDF5.exe 2F8450)"
+  },
+  "210": {
+   "class": "Wing Diver",
+   "label": "Big Core effect (?)",
+   "fmt": "mul",
+   "default": 4.0,
+   "type": "float",
+   "help": "(?) Big Core / Big Bang Core only (4.0). Read unscaled in EDF5.exe 2F8450; what it drives is not yet traced."
+  },
+  "300": {
+   "class": "Fencer",
+   "label": "Consecutive dashes",
+   "fmt": "count",
+   "default": 2,
+   "type": "int",
+   "help": "Number of thrust-dashes in a row (Dash Cell).",
+   "text": "Consecutive Dashes",
+   "tfmt": "count"
+  },
+  "301": {
+   "class": "Fencer",
+   "label": "Dash interval",
+   "fmt": "pct",
+   "default": 0.4,
+   "type": "float",
+   "help": "Delay between dashes; text shows value × 2 (0.46 → 92%).",
+   "text": "Dash Interval",
+   "tfmt": "pct2"
+  },
+  "302": {
+   "class": "Fencer",
+   "label": "Consecutive boosts",
+   "fmt": "count",
+   "default": 2,
+   "type": "int",
+   "help": "Number of boost jumps in a row (Add Booster).",
+   "text": "Consecutive Boosts",
+   "tfmt": "count"
+  },
+  "305": {
+   "class": "Fencer",
+   "label": "Horizontal boost speed",
+   "fmt": "mul",
+   "default": 1.1,
+   "type": "float",
+   "help": "Horizontal boost jump speed multiplier.",
+   "text": "Horizontal Boost Speed",
+   "tfmt": "pct"
+  },
+  "500": {
+   "class": "Fencer",
+   "label": "Walking speed while firing (?)",
+   "fmt": "pct",
+   "default": 0.25,
+   "type": "float",
+   "help": "(?) Bombardment Exoskeleton only; text \"Walking Speed 25%\".",
+   "text": "Walking Speed",
+   "tfmt": "pct"
+  },
+  "1000": {
+   "class": "Modded",
+   "label": "Follower regen",
+   "fmt": "regen",
+   "default": 0.02,
+   "type": "float",
+   "help": "AI allies under your command regain this fraction of their max HP every second (0.02 = 2%/s). Values from several items add up.",
+   "patch": "SupportEquipFollowerRegen.txt",
+   "text": "Follower Regeneration",
+   "tfmt": "regen"
+  },
+  "1001": {
+   "class": "Modded",
+   "label": "Follower damage dealt",
+   "fmt": "mul",
+   "default": 1.25,
+   "type": "float",
+   "help": "Damage multiplier for AI allies under your command (their squad leader chain ends at you, nested squads included): 1.25 = +25%. Several items multiply.",
+   "patch": "SupportEquipSquadBuffs.txt",
+   "text": "Follower Damage",
+   "tfmt": "plus"
+  },
+  "1002": {
+   "class": "Modded",
+   "label": "Follower damage taken",
+   "fmt": "pct",
+   "default": 0.8,
+   "type": "float",
+   "help": "Damage AI allies under your command (their squad leader chain ends at you, nested squads included) take, share of normal: 0.8 = 20% less. Several items multiply.",
+   "patch": "SupportEquipSquadBuffs.txt",
+   "text": "Follower Damage Reduction",
+   "tfmt": "minus"
+  },
+  "1003": {
+   "class": "Modded",
+   "label": "Follower move speed",
+   "fmt": "mul",
+   "default": 1.2,
+   "type": "float",
+   "help": "Movement speed multiplier for AI allies under your command (their squad leader chain ends at you, nested squads included): 1.2 = +20%. Untested: has no effect if AI soldiers don't run the soldier update this hooks.",
+   "patch": "SupportEquipSquadBuffs.txt",
+   "text": "Follower Move Speed",
+   "tfmt": "plus"
+  },
+  "1004": {
+   "class": "Modded",
+   "label": "Damage dealt",
+   "fmt": "mul",
+   "default": 1.1,
+   "type": "float",
+   "help": "Your damage multiplier: 1.1 = +10%. Counts shots fired by you on foot (not from a vehicle you drive). Several items multiply.",
+   "patch": "SupportEquipSquadBuffs.txt",
+   "text": "Damage",
+   "tfmt": "plus"
+  },
+  "1005": {
+   "class": "Modded",
+   "label": "Damage taken",
+   "fmt": "pct",
+   "default": 0.9,
+   "type": "float",
+   "help": "Damage you take, share of normal: 0.9 = 10% less. Several items multiply.",
+   "patch": "SupportEquipSquadBuffs.txt",
+   "text": "Damage Reduction",
+   "tfmt": "minus"
+  },
+  "1006": {
+   "class": "Modded",
+   "label": "Damage taken while holding a melee weapon",
+   "fmt": "pct",
+   "default": 0.7,
+   "type": "float",
+   "help": "Damage you take while either hand holds a CC Striker or CC Piercer (classes Weapon_ImpactHammer, Weapon_Swing, Weapon_PileBanker), share of normal: 0.7 = 30% less. The Jackhammer line uses the ordinary gun class and does not count. Several items multiply; stacks with 1005.",
+   "patch": "SupportEquipSquadBuffs.txt",
+   "text": "Melee Damage Reduction",
+   "tfmt": "minus"
+  }
+ },
+ "wclass": {
+  "_readme": "Layouts for the weapon file's custom_parameter, per xgs_scene_object_class (EDF5). They drive the 'Weapon class' card at the top of a weapon page. items: label/help per position. scalers: the game's 'scale stats by a factor' blocks (EDF5.exe 397580). Each has positions for exp (curve exponent), base, mask (bitmask of what it scales, names in _bits) and optional floor; factor 'ammo' = energy left in the tank, 'charge' = how full the charge was. Positions past [3] that no layout names show as [n] (?).",
+  "_bits": {
+   "1": [
+    "Kick (?)",
+    "Sets a value used right after firing next to FireRecoil (EDF5.exe +8E0 = base x 60 x factor). Probably recoil or kick strength."
+   ],
+   "2": [
+    "Damage",
+    "AmmoDamage"
+   ],
+   "4": [
+    "Bullet size",
+    "AmmoSize (beam width)"
+   ],
+   "8": [
+    "Shots per charge",
+    "How many bullets the charge turns into (Pulse Machine Gun). Ignored by the empty-tank fade."
+   ],
+   "16": [
+    "Shots per pull",
+    "FireCount"
+   ],
+   "32": [
+    "Bullet speed",
+    "AmmoSpeed (also range for beams)"
+   ],
+   "64": [
+    "Explosion",
+    "AmmoExplosion (blast radius)"
+   ],
+   "128": [
+    "Accuracy (?)",
+    "FireAccuracy moves between 1.0 and its value with the factor. Direction not tested."
+   ],
+   "256": [
+    "Accuracy, other way (?)",
+    "FireAccuracy moves the other way with the factor. Not tested."
+   ],
+   "512": [
+    "Accuracy: raw factor (?)",
+    "Accuracy bits use the factor before the exponent."
+   ]
+  },
+  "_common": {
+   "items": [
+    {
+     "label": "Recoil animation",
+     "help": "Animation played on firing (hand_recoil1, waist_recoil1...)."
+    },
+    {
+     "label": "[1] flag (?)",
+     "help": "0/1. Read as on/off (EDF5.exe ChargeShoot +11DC). Meaning not traced."
+    },
+    {
+     "label": "[2] alt. animation set (?)",
+     "help": "Int. Non-zero picks a different animation set (Dragoon Lances use 1)."
+    },
+    {
+     "label": "[3] (?)",
+     "help": "Float, almost always 1.0 (EDF5.exe +11E0)."
+    }
+   ]
+  },
+  "Weapon_PreChargeShoot": {
+   "game": "EDF5",
+   "help": "Hold-to-fire energy-tank weapons (Mag Blaster, Reflectron, Spine/Destroyer Blaster, Bolt Gun/Shooter). Constructor EDF5.exe 3A3ED0.",
+   "items": {
+    "4": {
+     "label": "Fade curve"
+    },
+    "5": {
+     "label": "Fade base (?)"
+    },
+    "6": {
+     "label": "Fade mask"
+    },
+    "7": {
+     "label": "Fade floor"
+    }
+   },
+   "scalers": [
+    {
+     "title": "Fades as the tank empties",
+     "factor": "ammo",
+     "exp": 4,
+     "base": 5,
+     "mask": 6,
+     "floor": 7,
+     "skip": 8,
+     "help": "factor = (floor + (1 - floor) x energy left) ^ curve, applied to the ticked stats on every shot. Mag Blaster: curve 2, floor 0, so 25% at half a tank. Untick 'On' to turn it off (vanilla Bolt Guns have mask 0)."
+    }
+   ]
+  },
+  "Weapon_ChargeShoot": {
+   "game": "EDF5",
+   "help": "Hold to charge, release to fire (lances, Pulse Machine Gun, plasma cannons, Lightning Bow...). Constructor EDF5.exe 399880. ReloadTime is the full charge time, EnergyChargeRequire the energy for a full charge.",
+   "items": {
+    "4": {
+     "label": "Charge curve"
+    },
+    "5": {
+     "label": "Base (?)"
+    },
+    "6": {
+     "label": "Charge mask"
+    },
+    "7": {
+     "label": "Fade curve"
+    },
+    "8": {
+     "label": "Fade mask"
+    },
+    "9": {
+     "label": "Fade floor"
+    }
+   },
+   "scalers": [
+    {
+     "title": "Scales with charge",
+     "factor": "charge",
+     "exp": 4,
+     "base": 5,
+     "mask": 6,
+     "help": "factor = (charge fullness) ^ curve, applied to the ticked stats when you release. Less than 10% charge fires nothing. Pulse Machine Gun: curve 1.5 on Shots per charge, so a half charge gives 35% of the shots."
+    },
+    {
+     "title": "Fades as the tank empties",
+     "factor": "ammo",
+     "exp": 7,
+     "base": 5,
+     "mask": 8,
+     "floor": 9,
+     "skip": 8,
+     "optional": true,
+     "help": "Only read when custom_parameter has [7]-[9] (Lightning Bow, Monster, Closed Laser). Same formula as the Mag Blaster fade, applied while the shots from one charge go out."
+    }
+   ]
+  }
+ },
+ "monsters": {
+  "_readme": "Friendly names for monster/enemy object files (key = file name without .SGO). Shown in the file list and on the Monster card. note = what tells it apart. Names marked (?) are guesses from the data - correct them as you confirm them in game.",
+  "GIANTANT01": {
+   "name": "Black Ant",
+   "note": "Basic giant ant. Starts idle (AI start 0)."
+  },
+  "GIANTANT01B": {
+   "name": "Black Ant (aggressive)",
+   "note": "Same as GIANTANT01 but AI start 1."
+  },
+  "GIANTANT01NETLIGHTSYNCMODE": {
+   "name": "Black Ant (online light sync)",
+   "note": "Online-sync copy of the black ant."
+  },
+  "GIANTANT02B": {
+   "name": "Red Ant",
+   "note": "Red model, 180 HP, slower, bigger collision."
+  },
+  "GIANTANT03B": {
+   "name": "Dark Red Ant (?)",
+   "note": "Red model tinted [0.25,0.5,0.5], 270 HP, faster than the red ant."
+  },
+  "GIANTANT04": {
+   "name": "Green Ant",
+   "note": "Black-ant model tinted green, normal size, 15 HP, speed 0.8."
+  },
+  "GIANTANT04SB": {
+   "name": "Small Green Ant",
+   "note": "Half-size model (ari_half), 15 HP, attack x2.5, grabs."
+  },
+  "GIANTANTQUEEN": {
+   "name": "Queen Ant"
+  },
+  "GOLDANT": {
+   "name": "Gold Ant",
+   "note": "Level adjust x5 (hits very hard), 30 HP."
+  },
+  "GOLDANTQUEEN": {
+   "name": "Gold Queen Ant"
+  },
+  "GIANTBEE01": {
+   "name": "Wasp"
+  },
+  "GIANTBEE01CHARGE": {
+   "name": "Wasp (charge variant)"
+  },
+  "GIANTBEE02CHARGE": {
+   "name": "Stronger Wasp (?)",
+   "note": "Same model, 90 HP, level x1.5."
+  },
+  "GIANTBEEQUEEN": {
+   "name": "Queen Wasp"
+  },
+  "GIANTBEEQUEEN02": {
+   "name": "Queen Wasp (stronger)",
+   "note": "Level x1.5."
+  },
+  "GIANTSPIDER01": {
+   "name": "Spider"
+  },
+  "GIANTSPIDER01NETLIGHTSYNCMODE": {
+   "name": "Spider (online light sync)"
+  },
+  "GIANTSPIDERQUEEN": {
+   "name": "Queen Spider"
+  },
+  "SILVERSPIDER": {
+   "name": "Silver Spider",
+   "note": "450 HP, level x1.5."
+  },
+  "SILVERSPIDERQUEEN": {
+   "name": "Silver Queen Spider"
+  },
+  "YERROWSMALLDRAGON": {
+   "name": "Small Dragon (yellow)",
+   "note": "Small model, 20 HP."
+  },
+  "YERROWSMALLDRAGON_HS": {
+   "name": "Small Dragon (yellow, DLC copy)"
+  },
+  "DRAGONSMALL401": {
+   "name": "Dragon",
+   "note": "Normal model, 50 HP."
+  },
+  "DRAGONSMALL401_HS": {
+   "name": "Dragon (DLC copy)"
+  },
+  "REDSMALLDRAGON": {
+   "name": "Large Red Dragon",
+   "note": "Large model, 1200 HP."
+  },
+  "REDSMALLDRAGON_HS": {
+   "name": "Large Red Dragon (DLC copy)"
+  },
+  "E514_DANGO": {
+   "name": "Armored roller bug (Dango) (?)"
+  },
+  "NEPHILA": {
+   "name": "Nephila (?)"
+  },
+  "E517_ANTHILL": {
+   "name": "Anthill"
+  },
+  "HORNETNEST401": {
+   "name": "Hornet Nest"
+  },
+  "E503_FROG_AF": {
+   "name": "Colonist (assault rifle)"
+  },
+  "E503_FROG_LC": {
+   "name": "Colonist (launcher)"
+  },
+  "E503_FROG_SG": {
+   "name": "Colonist (shotgun)"
+  },
+  "E503_FROG_AF_LEADER": {
+   "name": "Colonist leader (assault rifle)"
+  },
+  "E503_FROG_LC_LEADER": {
+   "name": "Colonist leader (launcher)"
+  },
+  "E503_FROG_SG_LEADER": {
+   "name": "Colonist leader (shotgun)"
+  },
+  "E503_ARMORFROG_AF": {
+   "name": "Armored Colonist (assault rifle)"
+  },
+  "E503_ARMORFROG_LC": {
+   "name": "Armored Colonist (launcher)"
+  },
+  "E503_ARMORFROG_SG": {
+   "name": "Armored Colonist (shotgun)"
+  },
+  "E503_ARMORFROG_AF_LEADER": {
+   "name": "Armored Colonist leader (assault rifle)"
+  },
+  "E503_ARMORFROG_LC_LEADER": {
+   "name": "Armored Colonist leader (launcher)"
+  },
+  "E503_ARMORFROG_SG_LEADER": {
+   "name": "Armored Colonist leader (shotgun)"
+  },
+  "E506_BIGGREY_AF": {
+   "name": "Cosmonaut (assault rifle)"
+  },
+  "E506_BIGGREY_LL": {
+   "name": "Cosmonaut (launcher)"
+  },
+  "E506_BIGGREY_SG": {
+   "name": "Cosmonaut (shotgun)"
+  },
+  "E506_BIGGREY_AF_LEADER": {
+   "name": "Cosmonaut leader (assault rifle)"
+  },
+  "E506_BIGGREY_LL_LEADER": {
+   "name": "Cosmonaut leader (launcher)"
+  },
+  "E506_BIGGREY_SG_LEADER": {
+   "name": "Cosmonaut leader (shotgun)"
+  },
+  "E506_HA_BIGGREY_FL": {
+   "name": "Armored Cosmonaut (flamethrower)"
+  },
+  "E506_HA_BIGGREY_HMG": {
+   "name": "Armored Cosmonaut (heavy MG)"
+  },
+  "E506_HA_BIGGREY_LL": {
+   "name": "Armored Cosmonaut (launcher)"
+  },
+  "E506_HA_BIGGREY_ML": {
+   "name": "Armored Cosmonaut (missiles)"
+  },
+  "E506_HA_BIGGREY_FL_LEADER": {
+   "name": "Armored Cosmonaut leader (flamethrower)"
+  },
+  "E506_HA_BIGGREY_HMG_LEADER": {
+   "name": "Armored Cosmonaut leader (heavy MG)"
+  },
+  "E506_HA_BIGGREY_LL_LEADER": {
+   "name": "Armored Cosmonaut leader (launcher)"
+  },
+  "E506_HA_BIGGREY_ML_LEADER": {
+   "name": "Armored Cosmonaut leader (missiles)"
+  },
+  "E516_BIGGREYBOSS": {
+   "name": "Cosmonaut boss (final) (?)"
+  },
+  "E507_GOLDUFO": {
+   "name": "Drone"
+  },
+  "E507_GOLDUFO_CHARGE": {
+   "name": "Drone (charge variant)"
+  },
+  "E507_GOLDUFO_HI": {
+   "name": "Drone (stronger)",
+   "note": "Level x1.5."
+  },
+  "E507_GOLDUFO_ACE": {
+   "name": "Red Drone",
+   "note": "Red model, 200 HP, level x5."
+  },
+  "E507_GOLDUFO_BIG": {
+   "name": "Large Drone",
+   "note": "3500 HP."
+  },
+  "E515_IMPERIALUFO": {
+   "name": "Imperial Drone"
+  },
+  "E515_IMPERIALUFO_ACE": {
+   "name": "Imperial Drone (elite)",
+   "note": "Level x5."
+  },
+  "E509_DEIROI": {
+   "name": "Deroy"
+  },
+  "E509_DEIROI_S": {
+   "name": "Deroy (S)"
+  },
+  "E509_DEIROI_SM": {
+   "name": "Deroy (SM)"
+  },
+  "E509_DEIROI_M": {
+   "name": "Deroy (M)"
+  },
+  "E509_DEIROI_L": {
+   "name": "Deroy (L)"
+  },
+  "E509_DEIROI_XL": {
+   "name": "Deroy (XL)"
+  },
+  "E513_SHIELDBEARER": {
+   "name": "Shield Bearer"
+  },
+  "E513_SHIELDBEARER_L": {
+   "name": "Shield Bearer (L)"
+  },
+  "E513_SHIELDBEARER_XL": {
+   "name": "Shield Bearer (XL)"
+  },
+  "E513_SHIELDBEARER_FIXED": {
+   "name": "Shield Bearer (fixed)"
+  },
+  "E513_SHIELDBEARER_FIXEDL": {
+   "name": "Shield Bearer (fixed, L)"
+  },
+  "E513_SHIELDBEARER_FIXEDXL": {
+   "name": "Shield Bearer (fixed, XL)"
+  },
+  "E505_GENERATOR": {
+   "name": "Teleportation Anchor"
+  },
+  "E505_GENERATOR_LARGE": {
+   "name": "Teleportation Anchor (large)"
+  },
+  "E505_GENERATOR_SUPERLARGE": {
+   "name": "Teleportation Anchor (huge)"
+  },
+  "E512_DROPBOAT": {
+   "name": "Transport Ship (dropship)"
+  },
+  "E508_CARRIER": {
+   "name": "Carrier / teleport ship (?)"
+  },
+  "E511_MOTHERSHIP": {
+   "name": "Mothership"
+  },
+  "E511_MOTHERSHIP_DLC": {
+   "name": "Mothership (DLC)"
+  },
+  "E510_FORTRESS": {
+   "name": "Moving Fortress (?)"
+  },
+  "E510_DLC_FORTRESS": {
+   "name": "Moving Fortress (DLC) (?)"
+  },
+  "MONSTER501": {
+   "name": "Kaiju (Monster501) (?)"
+  },
+  "MONSTER501_KING": {
+   "name": "Kaiju king variant (Monster501_King) (?)",
+   "note": "64000 HP."
+  },
+  "E504_MONSTERA": {
+   "name": "Kaiju (Monster504) (?)"
+  },
+  "E504_MONSTERA_M034_3": {
+   "name": "Kaiju (Monster504, mission copy) (?)",
+   "note": "Level x3."
+  }
+ }
+}

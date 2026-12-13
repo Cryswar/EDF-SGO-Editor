@@ -1,0 +1,300 @@
+{
+ "e518_frogdragon.mdb": {
+  "model": "e518_frogDragon.mdb",
+  "texture": "frogdragon-albedol.dds",
+  "avg": [
+   0.212,
+   0.16,
+   0.121
+  ]
+ },
+ "e504_monstera.mdb": {
+  "model": "e504_monsterA.mdb",
+  "texture": "e504_monstera_col.dds",
+  "avg": [
+   0.227,
+   0.176,
+   0.124
+  ]
+ },
+ "e507_goldufo.mdb": {
+  "model": "e507_goldufo.mdb",
+  "texture": "e507goldufo-albedo.dds",
+  "avg": [
+   0.359,
+   0.35,
+   0.285
+  ]
+ },
+ "e507_goldufo_red.mdb": {
+  "model": "e507_goldufo_red.mdb",
+  "texture": "e507goldufo-red-albedo.dds",
+  "avg": [
+   0.435,
+   0.208,
+   0.198
+  ]
+ },
+ "e507_goldufo_big.mdb": {
+  "model": "e507_goldufo_big.mdb",
+  "texture": "e507goldufobig-albedo.dds",
+  "avg": [
+   0.273,
+   0.256,
+   0.205
+  ]
+ },
+ "e508_carrier.mdb": {
+  "model": "e508_carrier.mdb",
+  "texture": "carrier501_df01.dds",
+  "avg": [
+   0.224,
+   0.186,
+   0.105
+  ]
+ },
+ "e509_deiroi.mdb": {
+  "model": "e509_deiroi.mdb",
+  "texture": "e509_deiroi_df01.dds",
+  "avg": [
+   0.142,
+   0.125,
+   0.084
+  ]
+ },
+ "e512_dropboat.mdb": {
+  "model": "e512_dropboat.mdb",
+  "texture": "e512_dropboat_df.dds",
+  "avg": [
+   0.182,
+   0.169,
+   0.113
+  ]
+ },
+ "e513_shieldbearer.mdb": {
+  "model": "e513_shieldBearer.mdb",
+  "texture": "e513_shieldbearer_col.dds",
+  "avg": [
+   0.216,
+   0.18,
+   0.146
+  ]
+ },
+ "e514_dango.mdb": {
+  "model": "e514_dango.mdb",
+  "texture": "e514_dango_col.dds",
+  "avg": [
+   0.193,
+   0.164,
+   0.126
+  ]
+ },
+ "e515_imperialufo.mdb": {
+  "model": "e515_imperialufo.mdb",
+  "texture": "e515_imperialufo_df.dds",
+  "avg": [
+   0.15,
+   0.131,
+   0.088
+  ]
+ },
+ "e515_imperialufo_ex.mdb": {
+  "model": "e515_imperialufo_ex.mdb",
+  "texture": "e515_imperialufo_b_df.dds",
+  "avg": [
+   0.227,
+   0.219,
+   0.18
+  ]
+ },
+ "e517_anthill.mdb": {
+  "model": "e517_antHill.mdb",
+  "texture": "e517_anthill_col.dds",
+  "avg": [
+   0.272,
+   0.219,
+   0.198
+  ]
+ },
+ "ari.mdb": {
+  "model": "ari.mdb",
+  "texture": "ari-col.dds",
+  "avg": [
+   0.165,
+   0.145,
+   0.147
+  ]
+ },
+ "antegg.mdb": {
+  "model": "AntEgg.mdb",
+  "texture": "antegg_df.dds",
+  "avg": [
+   0.678,
+   0.674,
+   0.593
+  ]
+ },
+ "giantant_red.mdb": {
+  "model": "GiantAnt_Red.mdb",
+  "texture": "ari-col-red.dds",
+  "avg": [
+   0.221,
+   0.032,
+   0.056
+  ]
+ },
+ "antegg_red.mdb": {
+  "model": "AntEgg_Red.mdb",
+  "texture": null,
+  "avg": null
+ },
+ "ari_half.mdb": {
+  "model": "ari_half.mdb",
+  "texture": "ari_half-col.dds",
+  "avg": [
+   0.64,
+   0.594,
+   0.596
+  ]
+ },
+ "giantant_queen.mdb": {
+  "model": "GiantAnt_Queen.mdb",
+  "texture": "ari-col.dds",
+  "avg": [
+   0.165,
+   0.145,
+   0.147
+  ]
+ },
+ "hornet.mdb": {
+  "model": "hornet.mdb",
+  "texture": "hornet.dds",
+  "avg": [
+   0.39,
+   0.327,
+   0.281
+  ]
+ },
+ "giantbee_queen.mdb": {
+  "model": "GiantBee_Queen.mdb",
+  "texture": "hornetqueen.dds",
+  "avg": [
+   0.373,
+   0.297,
+   0.27
+  ]
+ },
+ "spider.mdb": {
+  "model": "spider.mdb",
+  "texture": "spide-df.dds",
+  "avg": [
+   0.301,
+   0.209,
+   0.133
+  ]
+ },
+ "giantspider_queen.mdb": {
+  "model": "GiantSpider_Queen.mdb",
+  "texture": "spidebig-df.dds",
+  "avg": [
+   0.304,
+   0.209,
+   0.133
+  ]
+ },
+ "goldant.mdb": {
+  "model": "GoldAnt.mdb",
+  "texture": "ari-col-gold.dds",
+  "avg": [
+   0.235,
+   0.241,
+   0.006
+  ]
+ },
+ "antegg_gold.mdb": {
+  "model": "AntEgg_Gold.mdb",
+  "texture": null,
+  "avg": null
+ },
+ "goldant_queen.mdb": {
+  "model": "GoldAnt_Queen.mdb",
+  "texture": "ari-col-gold.dds",
+  "avg": [
+   0.235,
+   0.241,
+   0.006
+  ]
+ },
+ "hornetnest401.mdb": {
+  "model": "HornetNest401.mdb",
+  "texture": "ig_hornetnestinnerwall_df.dds",
+  "avg": [
+   0.141,
+   0.108,
+   0.062
+  ]
+ },
+ "monster501.mdb": {
+  "model": "Monster501.mdb",
+  "texture": "monster501_def_body.dds",
+  "avg": [
+   0.242,
+   0.176,
+   0.117
+  ]
+ },
+ "monster501_king.mdb": {
+  "model": "Monster501_King.mdb",
+  "texture": "monster501_def_body.dds",
+  "avg": [
+   0.242,
+   0.176,
+   0.117
+  ]
+ },
+ "nephila.mdb": {
+  "model": "Nephila.mdb",
+  "texture": "nephila-col.dds",
+  "avg": [
+   0.306,
+   0.286,
+   0.25
+  ]
+ },
+ "e518_frogdragon_large.mdb": {
+  "model": "e518_frogDragon_large.mdb",
+  "texture": "frogdragon-large-albedol.dds",
+  "avg": [
+   0.114,
+   0.087,
+   0.13
+  ]
+ },
+ "silverspider.mdb": {
+  "model": "SilverSpider.mdb",
+  "texture": "spider-silver-df.dds",
+  "avg": [
+   0.376,
+   0.376,
+   0.376
+  ]
+ },
+ "silverspider_queen.mdb": {
+  "model": "SilverSpider_Queen.mdb",
+  "texture": "spider-silverbig-df.dds",
+  "avg": [
+   0.225,
+   0.216,
+   0.215
+  ]
+ },
+ "e518_frogdragon_small.mdb": {
+  "model": "e518_frogDragon_small.mdb",
+  "texture": "frogdragon-small-albedol.dds",
+  "avg": [
+   0.204,
+   0.191,
+   0.117
+  ]
+ }
+}
