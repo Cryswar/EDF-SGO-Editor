@@ -177,3 +177,6 @@ Variables without a label still show up, under "Other (no label yet)". Labels ma
 | `labels.json` | field names and tooltips |
 | `backups\` | per-game backups created on overwrite |
 
+## License
+
+EDF SGO Editor is available under the [MIT License](LICENSE). Bundled third-party components retain their own licenses. Game files are not included.

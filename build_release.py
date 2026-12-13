@@ -36,7 +36,7 @@ def build(work):
     src = work / 'source'
     src.mkdir()
     for name in ('launcher.py', 'edfpaths.py', 'server.py', 'sgo.py', 'cpk.py', 'textsync.py', 'index.html',
-                 'model_colors.json', 'README.md', 'build_release.py', 'test_editor.py'):
+                 'model_colors.json', 'LICENSE', 'README.md', 'build_release.py', 'test_editor.py'):
         shutil.copy2(ROOT / name, src)
     labels = json.loads((ROOT / 'labels.json').read_text(encoding='utf-8'))
     for key, entry in list(labels['monsters'].items()):
@@ -57,6 +57,7 @@ def build(work):
                     str(src / 'launcher.py')], cwd=src, check=True)
     binary = work / 'dist' / 'EDFEditor'
     shutil.copy2(src / 'README.md', binary)
+    shutil.copy2(src / 'LICENSE', binary)
     shutil.copy2(Path(sys.base_prefix) / 'LICENSE.txt', binary / 'Python-LICENSE.txt')
     for p in PROFILES.values():
         (binary / (p['title'] + ' Editor.bat')).write_text(
